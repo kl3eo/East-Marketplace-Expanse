@@ -84,6 +84,25 @@ const HD_ABI = [
     ],
     stateMutability: 'view',
     type: 'function'
+  },
+  {
+    inputs: [
+      {
+        internalType: 'uint256',
+        name: 'tokenId',
+        type: 'uint256'
+      }
+    ],
+    name: 'getTokenCreatorById',
+    outputs: [
+      {
+        internalType: 'address',
+        name: '',
+        type: 'address'
+      }
+    ],
+    stateMutability: 'view',
+    type: 'function'
   }
 ]
 const HDContract = new web3.eth.Contract(HD_ABI, contractAddress)
@@ -220,7 +239,7 @@ export default function ReqEasyCreation () {
           } else throw Error('File is not valid.')
         }
         const checksum = await csum(file); console.log('checksum', checksum, 'name', file.name, 'size', file.size) // correct
-        const csInBc = await fetchTokenMintedForTokenId(tId)
+        const rets = await fetchTokenMintedForTokenId(tId); const csInBc = rets[0]; const ownerInBc = rets[1]; console.log('Current owner', ownerInBc, 'for token #', tId)
         document.getElementById('reqformdiv4').innerText = '0x' + checksum
         // document.getElementById('alerter').innerHTML = 'Click to Copy 0x' + checksum.substr(0, 6) + '..'
         document.getElementById('alerter').innerHTML = document.getElementById('reqformdiv4').innerText === csInBc ? 'OK Badge for Token #' + tId : 'Error: Wrong Badge for Token #' + tId
@@ -265,12 +284,13 @@ export default function ReqEasyCreation () {
         toBlock: 'latest'
       })
       const owner = await HDContract.methods.ownerOf(tokenId).call()
+      const creator = await HDContract.methods.getTokenCreatorById(tokenId).call()
       for (const event of events) {
         const endBlock = Number(event.blockNumber)
         const startBlock = endBlock - 10 // overkill?
 
-        const txs = await getSendFirstGasTxByAccount(owner, startBlock, endBlock)
-        console.log(`Hashsum is ${txs[0].input}`); ret = txs[0].input
+        const txs = await getSendFirstGasTxByAccount(creator, startBlock, endBlock)
+        console.log(`Hashsum is ${txs[0].input}`); ret = [txs[0].input, owner]
       }
     } catch (error) {
       console.error(`Error fetching event for token ${tokenId}:`, error)

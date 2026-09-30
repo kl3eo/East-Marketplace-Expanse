@@ -547,7 +547,8 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     contactShown ? setContactShown(false) : setContactShown(true)
     console.log('shown', contactShown)
   } */
-  const onCliCliCli = () => {
+  const onCliCliCli = (e) => {
+    e.stopPropagation()
     toBurn ? setTransferShown(false) : console.log('transfer1', transferShown)
     toBurn ? setToBurn(false) : transferShown ? setToBurn(true) : console.log('transfer2', transferShown)
     transferShown ? setTransferShown(false) : toBurn ? console.log('transfer3', transferShown) : setTransferShown(true)

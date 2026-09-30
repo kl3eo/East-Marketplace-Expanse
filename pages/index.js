@@ -280,7 +280,6 @@ export default function Home () {
   if (!network) return <UnsupportedChain style={{ marginTop: '64px' }}/>
   if (isLoading) return <LinearProgress style={{ marginTop: '64px' }}/>
   if (!fullyLoaded && !isLoading && !nfts.length && lookupStr.length === 0 && categStr.length === 0) return <LinearProgress style={{ marginTop: '64px' }}/>
-  // if (fullyLoaded && !isLoading && !nfts.length && lookupStr.length) return <h1 style={{ marginTop: '64px' }}>No data found for search: { lookupStr } { categStr } </h1>
 
   return (
     typeof window !== 'undefined' && window.location.hostname !== 'happyminter' + '.' + currentDomain && window.location.hostname !== 'happydox' + '.' + currentDomain && !window.location.hostname.match(/tokenizer/ig) && <NFTCardList nfts={nfts} setNfts={setNfts} withCreateNFT={false}/>

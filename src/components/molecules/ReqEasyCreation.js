@@ -5,14 +5,12 @@ import { TextField, Card, CardActions, CardContent, CardMedia, Button, CircularP
 import axios from 'axios'
 import { NFTModalContext } from '../providers/NFTModalProvider'
 import { isMobile } from 'react-device-detect'
-
 // use these to mint on client
 import Web3 from 'web3'
 import { ethers } from 'ethers'
 import contract from '../../../artifacts/contracts/NFT_HD.sol/NFT_HD.json'
 
 // const onClient = true
-
 const useStyles = makeStyles({
   root: {
     flexDirection: 'column',
@@ -113,7 +111,7 @@ export default function ReqEasyCreation () {
   const { register, handleSubmit, reset } = useForm()
   const [isLoading, setIsLoading] = useState(false)
   const { currLang, setCurrLang } = useContext(NFTModalContext)
-  const [currCheck, setCurrCheck] = useState(false)
+  const [currCheck, setCurrCheck] = useState(window.self !== window.top)
   const [onClient, setOnClient] = useState(true)
   const Labee = currLang === 'EN' ? 'Title' : 'Название'
   const Descee = currLang === 'EN' ? 'Description' : 'Описание'
@@ -210,7 +208,7 @@ export default function ReqEasyCreation () {
 
         if (onClient) { const wallet = new ethers.Wallet(pkey, provider); const myTokens = new ethers.Contract(contractAddress, contractInterface, wallet); const tokenId = await createNFT(metadataUrl, myTokens); console.log('minted tokenId', tokenId._hex); tid = parseInt(tokenId._hex, 16) }
         document.getElementById('reqformdiv4').innerText = onClient ? 'Private key: ' + pkey + ' for token #' + tid : 'Private key: ' + hash2.split('Private key: ')[1]
-        if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
+        if (window.self === window.top) { if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block' }
         // setFileUrl(defaultFileUrl)
         reset()
       } catch (error) {
@@ -222,6 +220,7 @@ export default function ReqEasyCreation () {
   }
   async function onSubmitCheck ({ tId }) {
     const yon = currLang.length // always do
+    const gtId = tId.replace(/[\r\n]+/gm, '')
     if (yon) {
       try {
         if (!file) { alert('No file selected!'); return }
@@ -239,11 +238,12 @@ export default function ReqEasyCreation () {
           } else throw Error('File is not valid.')
         }
         const checksum = await csum(file); console.log('checksum', checksum, 'name', file.name, 'size', file.size) // correct
-        const rets = await fetchTokenMintedForTokenId(tId); const csInBc = rets[0]; const ownerInBc = rets[1]; console.log('Current owner', ownerInBc, 'for token #', tId)
+        const rets = await fetchTokenMintedForTokenId(gtId); const csInBc = rets[0]; const ownerInBc = rets[1]; console.log('Current owner', ownerInBc, 'for token #', gtId)
         document.getElementById('reqformdiv4').innerText = '0x' + checksum
         // document.getElementById('alerter').innerHTML = 'Click to Copy 0x' + checksum.substr(0, 6) + '..'
-        document.getElementById('alerter').innerHTML = document.getElementById('reqformdiv4').innerText === csInBc ? 'OK Badge for Token #' + tId : 'Error: Wrong Badge for Token #' + tId
-        document.getElementById('alerter').style.display = 'block'
+        document.getElementById('alerter').innerHTML = document.getElementById('reqformdiv4').innerText === csInBc ? 'OK Badge for Token #' + gtId : 'Error: Wrong Badge for Token #' + gtId
+        document.getElementById('reqformdiv4').innerText === csInBc && window.self !== window.top && await sender2(ownerInBc)
+        if (window.self === window.top) document.getElementById('alerter').style.display = 'block'
         // setFileUrl(defaultFileUrl)
         reset()
       } catch (error) {
@@ -252,6 +252,11 @@ export default function ReqEasyCreation () {
         setIsLoading(false)
       }
     }
+  }
+
+  async function sender2 (acc) {
+    const mess = { action: 'Bound', account: acc }
+    window.parent.postMessage(JSON.stringify(mess), '*')
   }
 
   async function getSendFirstGasTxByAccount (address, startBlock, endBlock) {
@@ -300,8 +305,8 @@ export default function ReqEasyCreation () {
   return (
     <Card className={classes.root} component="form" sx={{ maxWidth: 345, margin: '0 auto', border: '1px solid #fff', position: 'relative', background: '#012', width: isMobile ? '77%' : '96%', height: isMobile ? '77%' : '84%' }} onSubmit={handleSubmit(onSubmitEasy)}>
       <><div onClick={toggleLang} style={{ zIndex: '100001', position: 'absolute', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '40px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{currLang}</div>
-      <div id='algoClicker' onClick={toggleAlgo} style={{ zIndex: '100001', position: 'absolute', left: '48px', display: 'block', color: onClient ? '#fff' : 'ddd', backgroundColor: onClient ? '#012' : '#012', border: '1px solid #fff', fontSize: '24px', width: '76px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{onClient ? 'CliHD' : 'SrvHD'}</div>
-      <div id='checkClicker' onClick={toggleCheck} style={{ zIndex: '100001', position: 'absolute', right: '1%', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '130px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{ currCheck ? currLang === 'EN' ? 'Mint Token' : 'Токен' : currLang === 'EN' ? 'Check File' : 'Хэш' }</div></>
+      <div id='algoClicker' onClick={toggleAlgo} style={{ zIndex: '100001', position: 'absolute', left: '48px', display: currCheck ? 'none' : 'block', color: onClient ? '#fff' : 'ddd', backgroundColor: onClient ? '#012' : '#012', border: '1px solid #fff', fontSize: '24px', width: '76px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{onClient ? 'CliHD' : 'SrvHD'}</div>
+      <div id='checkClicker' onClick={toggleCheck} style={{ zIndex: '100001', position: 'absolute', right: '1%', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '130px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{ currCheck ? currLang === 'EN' ? 'Mint Token' : 'Токен' : currLang === 'EN' ? window.self === window.top ? 'Check File' : 'Check In' : 'Хэш' }</div></>
       <label htmlFor="file-input">
         <CardMedia
           className={classes.media}
@@ -365,7 +370,7 @@ export default function ReqEasyCreation () {
       </CardContent>
       <CardActions className={classes.cardActions}>
         {!currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitEasy)}>{isLoading ? <><CircularProgress size="20px" /><span style={{ fontSize: '1em' }}>..please wait ..</span></> : currLang === 'EN' ? 'Mint Token' : 'Создать Токен'}</Button>}
-        {currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitCheck)}>{isLoading ? <CircularProgress size="20px" /> : currLang === 'EN' ? 'Check Sum' : 'Проверить Сумму'}</Button>}
+        {currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitCheck)}>{isLoading ? <CircularProgress size="20px" /> : currLang === 'EN' ? window.self !== window.top ? 'CHECK IN' : 'CHECK SUM' : window.self !== window.top ? 'ВОЙТИ' : 'Проверить Сумму'}</Button>}
       </CardActions>
     </Card>
   )

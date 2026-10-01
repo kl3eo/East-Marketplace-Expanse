@@ -208,7 +208,7 @@ export default function ReqEasyCreation () {
 
         if (onClient) { const wallet = new ethers.Wallet(pkey, provider); const myTokens = new ethers.Contract(contractAddress, contractInterface, wallet); const tokenId = await createNFT(metadataUrl, myTokens); console.log('minted tokenId', tokenId._hex); tid = parseInt(tokenId._hex, 16) }
         document.getElementById('reqformdiv4').innerText = onClient ? 'Private key: ' + pkey + ' for token #' + tid : 'Private key: ' + hash2.split('Private key: ')[1]
-        if (window.self === window.top) { if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block' }
+        if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
         // setFileUrl(defaultFileUrl)
         reset()
       } catch (error) {

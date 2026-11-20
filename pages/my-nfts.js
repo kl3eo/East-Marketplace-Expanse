@@ -13,9 +13,9 @@ import { setCurrentDisp, setLoading, setFullyLoaded, setLightBgr } from '../stor
 import { store } from '../store/store'
 // import { isMobile } from 'react-device-detect'
 
-const currentServer = process.env.CURRENT_SERVER
+// const currentServer = process.env.CURRENT_SERVER
 const currentDomain = 'room-house.com'
-const currentServerPort = process.env.CURRENT_SERVER_PORT
+// const currentServerPort = process.env.CURRENT_SERVER_PORT
 // const mydocs = typeof window !== 'undefined' && window.location.hostname === 'mydocs' + '.' + currentDomain
 
 export default function CreatorDashboard () {
@@ -57,11 +57,12 @@ export default function CreatorDashboard () {
     fData.append('account', account)
     fData.append('sixinro', 0) // always not more than 4 in my-nfts
     if (typeof window !== 'undefined') fData.append('loco', window.location.hostname)
+    if (window.location.hostname === 'gal' + '.' + currentDomain) fData.append('theme', 'dorm')
     if (window.location.hostname === 'nudenft' + '.' + currentDomain) fData.append('theme', 'nude')
     if (window.location.hostname === 'shopping' + '.' + currentDomain) fData.append('theme', 'eshopping')
     if (window.location.hostname === 'selfi' + '.' + currentDomain || window.location.hostname === 'selfie' + '.' + currentDomain) fData.append('theme', 'portrait')
     if (window.location.hostname === 'mydocs' + '.' + currentDomain) fData.append('network', 'hd')
-    await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+    await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
       .then((response) => response.json())
       // .then((result) => { rawData = result.map((element) => parseInt(element[0])); rawData = rawData.filter(item => item !== 9598) })
       .then((result) => { rawData = result.map((element) => [parseInt(element[0]), element[1], element[2], element[3]]) })

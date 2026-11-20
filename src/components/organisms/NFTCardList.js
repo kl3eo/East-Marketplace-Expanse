@@ -65,6 +65,8 @@ const hiResScreen = typeof window !== 'undefined' && window.screen.width >= 1920
 const hiResScreen2 = typeof window !== 'undefined' && window.screen.width > 2400
 const hiResScreen3 = typeof window !== 'undefined' && window.screen.width > 2880 */
 
+const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
+
 export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   const { pathname } = useRouter()
   const bigger = pathname === '/my-nfts'
@@ -95,6 +97,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   const contiNue = currLang === 'EN' ? 'CLICK TO CONTINUE' : 'ПРОДОЛЖИТЬ?'
   const Cancel = <a href='' onClick='window.location.reload()'>Cancel</a>
   const commonInformer = <div id={'commonInformer'} style={{ zIndex: '1012', display: 'none', position: 'fixed', width: '360px', height: '480px', borderRadius: '0.5vw', background: '#fed', color: '#369', padding: '5px', fontSize: '16px', textAlign: 'center' }}><div style={{ display: 'table-cell', verticalAlign: 'middle', margin: '0 auto' }}><div id={'informer_text'} style={{ width: '100%', fontSize: '14px', lineHeight: '24px', textAlign: 'left', padding: '3px' }}>Hash Match: &#x2705; OK, &#x274C; no, ? no data<hr/><div><b>File:</b> <span id={'informer_text_0'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>File Size:</b> <span id={'informer_text_0a'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Sha256:</b> <span id={'informer_text_1'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ fontSize: '24px' }} id={'informer_checkbox_1'}></span><span style={{ display: 'none' }} id={'informer_hidden_1'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_1_').innerText) }>Copy</span></div><div><b>Creator:</b> <span id={'informer_text_6'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ display: 'none' }} id={'informer_hidden_6'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_6_').innerText) }>Copy</span></div><div><b>TX with data:</b> <span id={'informer_text_3'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ display: 'none' }} id={'informer_hidden_3'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_3_').innerText) }>Copy</span></div><div><b>Token ID:</b> <span id={'informer_text_7'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Minted at:</b> <span id={'informer_text_2'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Mint in Block:</b> <span id={'informer_text_5'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Title:</b> <span id={'informer_text_8'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Description:</b> <span id={'informer_text_4'} style={{ background: '#fff', padding: '2px' }}></span></div></div><div style={{ width: '75px', textAlign: 'center', position: 'absolute', bottom: isMobile ? '22vh' : '2vw', right: isMobile ? '33vw' : '5px' }} onClick={() => { document.getElementById('commonInformer').style.display = 'none' }}><span style={{ display: 'inline', background: 'transparent', border: '1px solid #222', borderRadius: '3px', padding: '4px', cursor: 'pointer' }}>Close</span></div></div></div>
+  // const forumContainer = <div id={'forumContainer'} style={{ position: 'fixed', zIndex: '1112', textAlign: 'center', width: '100vw', height: '100vh', display: 'table', background: 'transparent' }}><div id={'forumBox'} style={{ verticalAlign: 'middle', display: 'table-cell', width: '60%', height: '60%', margin: '0 auto', minWidth: '360px', minHeight: '480px', borderRadius: '2vw', background: '#fed', color: '#369', padding: '5%', fontSize: '96px', textAlign: 'center', opacity: '0', border: '3px' }}>Hi!</div></div>
   let lastScrollTop = 0
   let beforeLastScrollTop = 0
   let directionUpDown = 1 // down
@@ -145,6 +148,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     setUpDown('')
     setChunkLoaded(false)
     dispatch(setAutoScroll(false))
+    if (!categStr.length && lookupStr.length) document.getElementById('searchInput').value = lookupStr
     document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; document.getElementById('toggleLightBgr').style.fontSize = ' 20px' // set default
   }, [lookupStr, categStr])
 
@@ -221,7 +225,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const storedFilteredItemsList = state.storedFilteredItemsList
       const { currDiff, scalingAllowed, looping, rollFlag } = storedFilteredItemsList
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? 24 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 24 : 24
+      const numParam = isMobb && isMifi ? 24 : isMobb ? 24 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 24 : 24
       const approxRows = currentSlice < 1 && currDiff === 0 ? parseInt((document.body.offsetHeight - window.innerHeight) / 16) : parseInt((document.body.offsetHeight - window.innerHeight) / numParam)
       // this param tells how many new items appear on scroll up/down the edge of the frame; default is 6 for 6/12-in-row, 4 for 4-in-row
       const itemsInRow = isMobile ? 1 : approxRows < 240 ? scalingAllowed && hiResScreen ? 6 : goodNotebook ? 6 : 4 : approxRows < 400 ? 2 : 1 // 200 -> 240 ?
@@ -256,7 +260,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
         // if ((!mydocs && !goodNotebook) || autoScroll || hiResScreen) canRoll = 1 // no double take on first scroll down
         // console.log('1', window.scrollMaxY, '2', window.pageYOffset)
         if (autoScroll || (scalingAllowed && hiResScreen) || rollFlag) canRoll = 1
-        // canRoll = 1 // no double take on first scroll down
+        canRoll = 1 // no double take on first scroll down
         if (!dimmed) setDimmed(true)
 
         const slicedStoredFilteredItems = storedFilteredItems.slice(itemsInRow + itemsInRow * currDiff, numParam + itemsInRow + itemsInRow * currDiff)
@@ -465,7 +469,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     // this get_data call doesn't need grab param
     fData.append('stats', statsParam)
     fData.append('loco', window.location.hostname)
-    await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+    await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
       .then((response) => response.json())
       .then((result) => { /* console.log('result', result); */ rawData = result; rawData = rawData.filter(item => item !== 9598) })
       .catch((err) => { console.log('Fetch fData_stats Error', err) })
@@ -498,10 +502,12 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     fData.append('loco', window.location.hostname)
     fData.append('sixinro', goodNotebook)
     if (categStr && categStr.length) fData.append('categstr', categStr)
+    if (window.location.hostname === 'gal' + '.' + currentDomain) fData.append('theme', 'dorm')
     if (window.location.hostname === 'nudenft' + '.' + currentDomain) fData.append('theme', 'nude')
     if (window.location.hostname === 'shopping' + '.' + currentDomain) fData.append('theme', 'eshopping')
     if (window.location.hostname === 'selfi' + '.' + currentDomain || window.location.hostname === 'selfie' + '.' + currentDomain) fData.append('theme', 'portrait')
-    await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+    // console.log('host', window.location.hostname, 'fData', fData)
+    await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
       .then((response) => response.json())
       .then((result) => { /* console.log('result', result); */ rawData = result.map((element) => parseInt(element[0])); rawData = rawData.filter(item => item !== 9598) })
       .catch((err) => { console.log('Fetch fData Error', err) })

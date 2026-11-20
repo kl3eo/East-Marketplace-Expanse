@@ -31,6 +31,13 @@ export async function fetchCheckUri (tokenUri, tokenId, signed) {
   return res
 } 
 
+export async function fetchCheckComments(tokenId) {
+
+  let res = 0; try { const fData1 = new FormData(); fData1.append('tok', tokenId); res = await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/checkee_comments.pl', { body: fData1, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((res) => { return res }) } catch (e) {  console.log('failed checkee_comments') }
+
+  return res.n_comm
+} 
+
 export async function getTokenMetadataByTokenId (nftContract, tokenId, signed , par) {
   // console.log('getTokenMetadataByTokenId tokenId', tokenId)
   if (cache2[tokenId]) return cache2[tokenId]
@@ -54,6 +61,7 @@ export async function getTokenMetadataByTokenId (nftContract, tokenId, signed , 
       fData.append('signed', signed)
       const { data } = await axios.post('/api/check_uri', fData, { headers: { 'Content-Type': 'multipart/form-data' }})
       // data.mData.creator = tokenCreator; data.mData.owner = tokenOwner
+      data.mData.numComments = 0
       cache2[tokenId] = data.mData
       return data.mData
     } else {
@@ -72,20 +80,9 @@ export async function getTokenMetadataByTokenId (nftContract, tokenId, signed , 
 
       let curImg = image
       curImg = num_provider ? curImg : curImg.replace(regex, currentServer + '.' + currentDomain)
+      const numComments = await fetchCheckComments(tokenId)
 
-      // checking token state: signed? locked? - can be a lot of work!
-      /* const fData = new FormData()
-      fData.append('checking', tokenId); if (mydocs) fData.append('network', 'hd')
-      const ret = await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/check_token.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
-        .then((response) => response.json())
-        .then((result) => { return result })
-        .catch((err) => { console.log('Fetch checker Error', err); return err })
-      const isLocked = ret === '' ? false : ret.with_sign === '1' // must be char!
-      const isSigned = ret === '' ? false : ret.with_verify === '1' // must be char!
-      const mData = {'name': name, 'description': description, 'image': curImg, 'tags': tags, 'isLocked': isLocked, 'isSigned': isSigned} */
-
-      // const mData = {'name': name, 'description': description, 'image': curImg, 'tags': tags, 'isLocked': false, 'isSigned': false, 'owner': tokenOwner, 'creator': tokenCreator}
-      const mData = {'name': name, 'description': description, 'image': curImg, 'tags': tags, 'isLocked': false, 'isSigned': false}
+      const mData = {'name': name, 'description': description, 'image': curImg, 'tags': tags, 'isLocked': false, 'isSigned': false, 'numComments': numComments}
       return mData
     }
   } catch (error) { // main try
@@ -125,7 +122,7 @@ export function mapCreatedAndOwnedTokenIdsAsMarketItemsOld (marketplaceContract,
     if (typeof window !== 'undefined') fData.append('loco', window.location.hostname)
     // if (mydocs) fData.append('network', 'hd')
     // if (split96) fData.append('network', 'hd96')
-    await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+    await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
       .then((response) => response.json())
       .then((result) => { rawData = result.map((element) => parseInt(element[0])); rawData = rawData.filter(item => item !== 9598); metadata.creator = result.map((element) => element[1])[0]; metadata.owner = result.map((element) => element[2])[0]; })
       .catch((err) => { console.log('Fetch fData Error', err) })
@@ -179,7 +176,8 @@ export async function mapMarketItem (marketItem, metadata, tokenId, account, has
     tags: metadata.tags || '',
     hasMarketApproval: hasMarketApproval || false,
     isLocked: metadata.isLocked || false,
-    isSigned: metadata.isSigned || false
+    isSigned: metadata.isSigned || false,
+    numComments: metadata.numComments || 0
   }
 }
 

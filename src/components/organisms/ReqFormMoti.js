@@ -9,9 +9,9 @@ import { useRouter } from 'next/router'
 import { mapAvailableMarketItems } from '../../utils/nft'
 import { CircularProgress } from '@mui/material'
 
-const currentServer = process.env.CURRENT_SERVER
-const currentDomain = 'room-house.com'
-const currentServerPort = process.env.CURRENT_SERVER_PORT
+// const currentServer = process.env.CURRENT_SERVER
+// const currentDomain = 'room-house.com'
+// const currentServerPort = process.env.CURRENT_SERVER_PORT
 
 export default function ReqFormMoti () {
   const { isReqFormOpen, setIsReqFormOpen, isAnswerShown, setIsAnswerShown, currLang } = useContext(NFTModalContext)
@@ -100,7 +100,7 @@ export default function ReqFormMoti () {
     setIsLoading(true)
     const fData = new FormData()
     fData.append('grab', 1)
-    await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+    await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
       .then((response) => response.json())
       .then((result) => { rawData = result.map((element) => parseInt(element[0])) })
       .catch((err) => { console.log('Fetch fData Error', err) })

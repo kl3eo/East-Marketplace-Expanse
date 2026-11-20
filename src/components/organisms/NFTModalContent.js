@@ -1,6 +1,8 @@
 import { Grid, Paper } from '@mui/material'
 import { makeStyles } from '@mui/styles'
 import Image from 'next/image'
+import { isMobile, isAndroid } from 'react-device-detect'
+import { useEffect } from 'react'
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -31,16 +33,29 @@ const useStyles = makeStyles(theme => ({
   }
 }))
 
-export default function NFTModalContent ({ nft, onClick }) {
-  const classes = useStyles()
+let count = 0
 
+export default function NFTModalContent ({ nft, onClick, lang }) {
+  const classes = useStyles()
+  const langue = lang === 'RU' ? 'russian' : 'english'
+  const ifrSrc = 'https://room-house.com/cgi/ru/tclub.new?mode=forum&lang=' + langue + '&anchor=' + nft.tokenId
+  const opener = () => { document.getElementById('forumContainer').style.display = 'table' }
+  const closer = () => { document.getElementById('forumContainer').style.display = 'none' }
+  const forumContainer = <div id={'forumContainer'} style={{ position: 'fixed', left: '0', zIndex: '1112', textAlign: 'center', width: isMobile ? '100%' : '50%', minWidth: '390px', height: '100vh', display: 'none', background: 'transparent' }}><div id={'forumBox'} style={{ position: 'absolute', verticalAlign: 'middle', display: 'table-cell', width: isMobile ? '98%' : '60%', height: '96vh', margin: '0 auto', minHeight: '480px', borderRadius: '2vw', border: '3px solid #369', background: '#fed', color: '#369', padding: '5%', textAlign: 'center' }}><div style={{ zIndex: '1113', fontSize: isMobile ? '60px' : '45px', background: '#9cf', position: 'absolute', top: '0', right: isMobile ? '40px' : '20px', cursor: 'pointer' }} onClick={closer}>X</div><iframe id={'ifrContainer'} src={ifrSrc} style={{ transform: isMobile ? 'scale(0.8, 0.99)' : 'none', position: 'absolute', left: '0', width: '100%', height: isMobile ? '98vh' : '88vh', paddingBottom: '5vh' }}></iframe></div></div>
+  const sp = 'https://room-house.com'
+  // to see new comments from yourselves count
+  const fu = (event) => { if (event.origin !== sp) return; if (event.origin === sp) { const obj = JSON.parse(event.data); const anc = parseInt(obj.anchor); if (obj.action === 'Bound' && anc === parseInt(nft.tokenId) && !count) { count++; nft.numComments++ } } }
+  useEffect(() => {
+    if (count) window.removeEventListener('message', fu); count = 0
+    window.addEventListener('message', fu)
+  }, [nft])
   return (
     <Paper className={classes.root}>
       <Grid container className={classes.mainContainer}>
         <Grid item className={classes.imageContainer}>
-          <Image src={nft.image} alt={nft.title} layout='fill' objectFit='contain' loading='lazy' placeholder='blur' blurDataURL='data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAALABQDASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAAgDBgf/xAAkEAACAgEEAQQDAAAAAAAAAAABAgMEEQAFBiESEyIxgUFRcf/EABUBAQEAAAAAAAAAAAAAAAAAAAAC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERIRL/2gAMAwEAAhEDEQA/ALTsfEeQJx/d1v2Tbvt0iSTl4vId+39A9d/0aLfA91rbY8MFiKSWzIIfOLziaMM2fLOSeuvjWyU0Qw5KLkk561I0SMQCoxj41SzA43YKbY4jzOxIX2lblisC0fqNY7LoxRvrKn60aaFaVapmOrAkEZJcrGPEZJyTgfknRpC+2f/Z' onClick={onClick} style={{ borderWidth: '0px', outline: 'none' }}/>
+          <Image src={nft.image} alt={nft.title} layout='fill' objectFit='contain' loading='lazy' placeholder='blur' blurDataURL='data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAALABQDASIAAhEBAxEB/8QAGAAAAgMAAAAAAAAAAAAAAAAAAAgDBgf/xAAkEAACAgEEAQQDAAAAAAAAAAABAgMEEQAFBiESEyIxgUFRcf/EABUBAQEAAAAAAAAAAAAAAAAAAAAC/8QAGBEAAwEBAAAAAAAAAAAAAAAAAAERIRL/2gAMAwEAAhEDEQA/ALTsfEeQJx/d1v2Tbvt0iSTl4vId+39A9d/0aLfA91rbY8MFiKSWzIIfOLziaMM2fLOSeuvjWyU0Qw5KLkk561I0SMQCoxj41SzA43YKbY4jzOxIX2lblisC0fqNY7LoxRvrKn60aaFaVapmOrAkEZJcrGPEZJyTgfknRpC+2f/Z' onClick={onClick} style={{ borderWidth: '0px', outline: 'none' }}/><div style={{ background: '#fed', fontSize: '30px', padding: '10px', position: 'absolute', bottom: '20px', right: isMobile ? isAndroid ? '2vw' : '5vw' : '5vw', cursor: 'pointer', borderRadius: '10px' }} onClick={opener}>{ lang === 'RU' ? nft.numComments > 0 ? 'Открыть Комментарии' : 'Добавить Комментарий' : 'Open/Add Comments' }</div>
         </Grid>
-      </Grid>
+      </Grid>{forumContainer}
     </Paper>
   )
 }

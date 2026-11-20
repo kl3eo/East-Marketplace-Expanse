@@ -115,8 +115,8 @@ export default function ReqEasyCreation () {
   const [onClient, setOnClient] = useState(true)
   const Labee = currLang === 'EN' ? 'Title' : 'Название'
   const Descee = currLang === 'EN' ? 'Description' : 'Описание'
-  const Idee = currLang === 'EN' ? 'Token #' : 'ID Токена'
-
+  const Idee = currLang === 'EN' ? 'Badge #' : 'Номер #'
+  const ahref = currLang === 'EN' ? 'What is MSB?' : 'Что такое MSB?'
   const defaultFileUrl = currLang === 'EN' ? '/nft_rh_250_bw2.png' : '/nft_rh_250_ru_bw2.png'
   const defaultVideoFileUrl = '/nft_rh_250_blank.png'
   const defaultFileTypeUrl = '/nft_rh_250_blank.png'
@@ -175,7 +175,7 @@ export default function ReqEasyCreation () {
   async function onSubmitEasy ({ name, description }) {
     if ((!name.length || !description.length || !file) && currLang === 'EN') { alert('Please provide File, Title and Description!'); return }
     if ((!name.length || !description.length || !file) && currLang !== 'EN') { alert('Нужно указать файл, его название и описание!'); return }
-    const yon = currLang === 'EN' ? window.confirm('This Token only saves hash of the file in blockchain. OK?') : window.confirm('Он только сохраняет хэш сумму файла в блокчейн. OK?')
+    const yon = currLang === 'EN' ? window.confirm('Hash calc for bigger file (max 2Gb) takes more time. OK?') : window.confirm('Вычисление хэш-суммы большого файла (макс. 2Gb) займёт больше времени. OK?')
     let tid = 0
     if (yon) {
       try {
@@ -207,7 +207,8 @@ export default function ReqEasyCreation () {
         if (metadataUrl === 'null' || metadataUrl === null) { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error occurred. Check file size must be <= 2Gb.' : 'Ошибка. Проверьте размер файла <= 2Gb.'; document.getElementById('reqformdiv4').style.display = 'block'; document.getElementById('reqformdiv4').style.visibility = 'visible'; return }
 
         if (onClient) { const wallet = new ethers.Wallet(pkey, provider); const myTokens = new ethers.Contract(contractAddress, contractInterface, wallet); const tokenId = await createNFT(metadataUrl, myTokens); console.log('minted tokenId', tokenId._hex); tid = parseInt(tokenId._hex, 16) }
-        document.getElementById('reqformdiv4').innerText = onClient ? 'Private key: ' + pkey + ' for token #' + tid : 'Private key: ' + hash2.split('Private key: ')[1]
+        const idTokenStrs = hash2.split('TX:'); const part1 = idTokenStrs[0]; const pkStrs = hash2.split('Private key:')
+        document.getElementById('reqformdiv4').innerText = onClient ? 'Private key: ' + pkey + ' for token #' + tid : 'Private key: ' + pkStrs[1] + ' for token' + part1
         if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
         // setFileUrl(defaultFileUrl)
         reset()
@@ -306,7 +307,7 @@ export default function ReqEasyCreation () {
     <Card className={classes.root} component="form" sx={{ maxWidth: 345, margin: '0 auto', border: '1px solid #fff', position: 'relative', background: '#012', width: isMobile ? '77%' : '96%', height: isMobile ? '77%' : '84%' }} onSubmit={handleSubmit(onSubmitEasy)}>
       <><div onClick={toggleLang} style={{ zIndex: '100001', position: 'absolute', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '40px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{currLang}</div>
       <div id='algoClicker' onClick={toggleAlgo} style={{ zIndex: '100001', position: 'absolute', left: '48px', display: currCheck ? 'none' : 'none', color: onClient ? '#fff' : 'ddd', backgroundColor: onClient ? '#012' : '#012', border: '1px solid #fff', fontSize: '24px', width: '76px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{onClient ? 'CliHD' : 'SrvHD'}</div>
-      <div id='checkClicker' onClick={toggleCheck} style={{ zIndex: '100001', position: 'absolute', right: '1%', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '160px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{ currCheck ? currLang === 'EN' ? 'New MSB' : 'Новый MSB' : currLang === 'EN' ? window.self === window.top ? 'Check File' : 'Check In' : 'Check' }</div></>
+      <div id='checkClicker' onClick={toggleCheck} style={{ zIndex: '100001', position: 'absolute', right: '1%', display: 'block', color: '#fff', backgroundColor: '#012', border: '1px solid #fff', fontSize: '24px', width: '160px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{ currCheck ? currLang === 'EN' ? 'New MSB' : 'Новый MSB' : currLang === 'EN' ? window.self === window.top ? 'Check File' : 'Check In' : 'Вход' }</div></>
       <label htmlFor="file-input">
         <CardMedia
           className={classes.media}
@@ -367,10 +368,11 @@ export default function ReqEasyCreation () {
           disabled={isLoading}
           {...register('tId')}
         />}
+          {currCheck && <a style={{ color: '#9cf', fontSize: '24px', float: 'right' }} href='https://milan.room-house.com/msb_ru.html' target='new'>{ahref}</a>}
       </CardContent>
       <CardActions className={classes.cardActions}>
-        {!currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitEasy)}>{isLoading ? <><CircularProgress size="20px" /><span style={{ fontSize: '1em' }}>..please wait ..</span></> : currLang === 'EN' ? 'Mint Token' : 'Создать Токен'}</Button>}
-        {currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitCheck)}>{isLoading ? <CircularProgress size="20px" /> : currLang === 'EN' ? window.self !== window.top ? 'CHECK IN' : 'CHECK' : window.self !== window.top ? 'ВОЙТИ' : 'Проверить'}</Button>}
+        {!currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: isMobile ? '24px' : '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitEasy)}>{isLoading ? <><CircularProgress size="20px" /><span style={{ fontSize: '1em' }}>..please wait ..</span></> : currLang === 'EN' ? 'Create Badge' : 'Создать'}</Button>}
+        {currCheck && <Button style={{ position: 'absolute', textAlign: 'center', fontSize: '24px', bottom: isMobile ? '24px' : '2px', marginBottom: '5px' }} size="small" color="secondary" onClick={handleSubmit(onSubmitCheck)}>{isLoading ? <CircularProgress size="20px" /> : currLang === 'EN' ? window.self !== window.top ? 'CHECK IN' : 'CHECK' : window.self !== window.top ? 'ВОЙТИ' : 'Проверить'}</Button>}
       </CardActions>
     </Card>
   )

@@ -32,9 +32,9 @@ function MyApp (props) {
   const defVal = !asPath.match(/\?/) || !paths[1].length
   const { Component, ...rest } = props
   const { emotionCache = clientSideEmotionCache, pageProps } = wrapper.useWrappedStore(rest)
-  const titel = typeof window !== 'undefined' && window.location.hostname.match(/tokenizer/ig) ? 'FileTokenizer' : typeof window !== 'undefined' && window.location.hostname.match(/motivation/ig) ? 'Мотивация: Коллекционер' : typeof window !== 'undefined' && window.location.hostname.match(/room-house/ig) ? 'Room-House Token Gallery' : ''
+  const titel = typeof window !== 'undefined' && window.location.hostname.match(/tokenizer/ig) ? 'FileTokenizer' : typeof window !== 'undefined' && window.location.hostname.match(/motivation/ig) ? 'Мотивация: Коллекционер' : typeof window !== 'undefined' && window.location.hostname.match(/gal\.room-house/ig) ? 'Вернись в Общагу - Return to the Dorm' : 'Room-House Token Gallery'
   const title = defVal ? titel : decodeURIComponent(paths[1])
-  const viewpo = typeof window !== 'undefined' && window.location.hostname.match(/tokenizer/ig) ? 'width=380' : isAndroid ? window.location.hostname.match(/happyminter/ig) ? 'width=device-width, initial-scale=0.84' : 'width=device-width, initial-scale=0.72' : 'width=device-width, initial-scale=0.96'
+  const viewpo = typeof window !== 'undefined' && window.location.hostname.match(/tokenizer/ig) ? 'width=380' : isAndroid ? window.location.hostname.match(/happyminter/ig) || window.location.hostname.match(/addgal/ig) ? 'width=device-width, initial-scale=0.84' : 'width=device-width, initial-scale=0.72' : 'width=device-width, initial-scale=0.96'
 
   return (
   <Provider store={store}>

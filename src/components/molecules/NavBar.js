@@ -119,12 +119,14 @@ const NavBar = () => {
     const { storedFilteredItems } = storedFilteredItemsList
     e.preventDefault()
     const { searchInput } = e.target
-    if (searchInput.value === categStr || (searchInput.value.length < 3 && searchInput.value.length > 0)) return
+    if ((searchInput.value === categStr || searchInput.value.length < 3) && searchInput.value.length > 0 && !searchInput.value.match(/^\d+$/)) return
     if (searchInput.value.length) {
-      if (categStr.length) {
+      if (searchInput.value.match(/^\d+$/)) {
+        dispatch(setCateg('')); dispatch(setLookup(searchInput.value))
+      } else if (categStr.length && !categStr.match(/^\d+$/)) {
         if (searchInput.value.match(/\s/g) || !storedFilteredItems.length) { dispatch(setCateg(searchInput.value)); setIsCategChangedInMenu(false); dispatch(setLookup('')) } else { dispatch(setLookup(searchInput.value)) }
       } else {
-        dispatch(setCateg(searchInput.value)); setIsCategChangedInMenu(false)
+        dispatch(setCateg(searchInput.value)); setIsCategChangedInMenu(false); dispatch(setLookup(''))
       }
     } else {
       if (!lookupStr.length) dispatch(setCateg('')); dispatch(setLookup(''))
@@ -139,6 +141,7 @@ const NavBar = () => {
     // here we change the URL string in browser
     const replacer = searchInput.value.length ? '/?' + searchInput.value : '/'
     history.replaceState('', '', replacer)
+    document.title = searchInput.value
   }
 
   /* const emptyBucket = (event) => {
@@ -168,14 +171,16 @@ const NavBar = () => {
           <Box sx={{ flexGrow: 1, display: 'flex', maxWidth: typeof window !== 'undefined' && window.location.hostname === 'ooc.' + currentDomain ? '38%' : '100%' }}>
             {isMobile ? <div style={{ width: '1px' }}></div> : (isReady || hasInit) && (window.innerWidth > 640 || !lightBgr) && pages.map(({ title, href }) => <div key={title} onClick={href === '/my-nfts' ? () => { console.log('do nothing') } : ifPath}><NavItem title={title} href={href} key={title} style={{ maxWidth: isMobile ? '24px' : '120px', fontSize: isMobile ? '12px' : '16px' }}/></div>)}
             {isMobile ? <div style={{ width: '1px' }}></div> : <div onClick={toggleAutoScroll} style={{ display: (isReady || hasInit) ? 'block' : 'none', color: autoScroll ? '#def' : '#fff', backgroundColor: autoScroll ? '#369' : '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>↑↓</div>}
-            <div id="toggleLightBgr" onClick={toggleLightBgr} style={{ display: (isReady || hasInit) ? 'block' : 'none', color: lightBgr ? '#def' : '#fff', backgroundColor: '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>💡</div>
-            {isMobile ? <div style={{ width: '1px' }}></div> : <div onClick={toggleLang} style={{ display: (isReady || hasInit) ? 'block' : 'none', color: '#fff', backgroundColor: '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>{currLang}</div>}
+            <div id="toggleLightBgr" onClick={toggleLightBgr} style={{ display: ((isReady || hasInit) && !isMobile) ? 'block' : 'none', color: lightBgr ? '#def' : '#fff', backgroundColor: '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>💡</div>
+            <div onClick={toggleLang} style={{ display: (isReady || hasInit) ? 'block' : 'none', color: '#fff', backgroundColor: '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>{currLang}</div>
              {typeof window !== 'undefined' && window.location.hostname === 'ooc.' + currentDomain ? <div id='toggleInfo' style={{ width: '1px' }}></div> : <div id='toggleInfo' onClick={toggleInfo} style={{ display: (isReady || hasInit) ? 'block' : 'none', color: isDescOpen ? '#def' : '#fff', backgroundColor: isDescOpen ? '#369' : '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 10px 10px 5px', lineHeight: '24px' }}>...</div>}
           {(isReady || hasInit) && !account && typeof window !== 'undefined' && (window.location.hostname === 'ooc.' + currentDomain || window.location.hostname === 'selfie.' + currentDomain || window.location.hostname === 'selfi.' + currentDomain) && <div id='getRoom' onClick={toggleReqForm} style={{ display: (isMobile) ? 'block' : 'block', color: '#9cf', backgroundColor: '#234', fontSize: isMobile ? '18px' : '20px', fontWeight: 'bold', width: isMobile ? '30px' : currLang === 'EN' ? '240px' : '300px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 3px 10px -2px', lineHeight: '24px' }}>{reqNewRoom}</div>}
           {(!goodNotebook || hiResScreen) && (isReady || hasInit) && <div id='toggleScalingAllowed' onClick={toggleScalingAllowed} style={{ display: (isMobile) ? 'none' : 'block', color: scalingAllowed ? '#def' : '#fff', backgroundColor: scalingAllowed ? '#369' : '#234', fontSize: '20px', width: '30px', height: '30px', borderRadius: '0px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '24px' }}>Aa</div>}
           </Box>
           {typeof window !== 'undefined' && (window.location.hostname === 'nft.' + currentDomain || window.location.hostname === 'supernft.' + currentDomain || motivation) && !isMobile && window.innerWidth > 640 && <Box sx={{ flexGrow: 1, display: 'flex' }}><div id='stats_bar' style={{ display: isMobile ? ' none' : 'block', color: '#fed', backgroundColor: 'transparent', fontSize: '18px', width: '390px', height: '42px', borderRadius: '0px', textAlign: 'center', padding: '2px', margin: '12px 0px 8px 0px', lineHeight: '30px' }}><div style={{ width: '380px', margin: '0 auto' }}><div id='globe' style={{ float: 'left', display: 'none' }}>{globeO}</div><div id='stats_bar_string' style={{ float: 'left', fontWeight: 'bold' }}></div><div style={{ clear: 'left' }}></div></div></div></Box>}
           {typeof window !== 'undefined' && window.location.hostname === 'ooc.' + currentDomain && !isMobile && <Box sx={{ flexGrow: 1, display: 'flex' }}><div id='office_bar' style={{ display: (isMobile) ? 'none' : 'block', color: '#fed', backgroundColor: '#234', fontSize: '24px', width: '350px', height: '42px', borderRadius: '0px', textAlign: 'center', padding: '2px', margin: '10px 0px', lineHeight: '30px' }}><div style={{ width: '340px', margin: '0 auto' }}><div style={{ float: 'left', marginLeft: '10px' }}>{globeO}</div><div style={{ float: 'left', marginLeft: '0px', fontWeight: 'bold' }}>{oOc}</div><div style={{ clear: 'left' }}></div></div></div></Box>}
+          {typeof window !== 'undefined' && window.location.hostname === 'gal.' + currentDomain && <a style={{ fontSize: isMobile ? '12px' : '16px', color: '#fff', marginRight: '20px' }} href='https://addgal.room-house.com' target='new'>{currLang === 'RU' ? 'ДОБАВИТЬ ФОТО' : 'ADD A PHOTO'}</a>}
+
           {typeof window !== 'undefined' && window.location.hostname === 'shopping.' + currentDomain && <BasicSelect style={{ zIndex: '1004' }}/>}
           {typeof window !== 'undefined' && (window.location.hostname === 'nft.' + currentDomain || window.location.hostname === 'supernft.' + currentDomain || motivation) && currLang === 'RU' && <BasicSelectFineArtsRus disabledBox={disableBox} placeHolder={disableBox} style={{ zIndex: '1004' }}/>}
           {typeof window !== 'undefined' && (window.location.hostname === 'nft.' + currentDomain || window.location.hostname === 'supernft.' + currentDomain || motivation) && currLang === 'EN' && <BasicSelectFineArts disabledBox={disableBox} placeHolder={disableBox} style={{ zIndex: '1004' }}/>}
@@ -189,7 +194,7 @@ const NavBar = () => {
           <form onSubmit={clickerHandler}>
           {(isReady || hasInit) && <input id="searchInput" name="searchInput" disabled={disableBox} ref={inputRef} placeholder="🔍" type="text" onClick={onCli} style={{ display: isMobile ? 'block' : 'block', maxWidth: isMobile ? '102px' : '120px', marginRight: isMobile ? '0px' : '60px', fontSize: '30px', zIndex: '1004', position: 'relative' }} />}
           </form>
-          {typeof window !== 'undefined' && window.location.hostname === 'ooc.' + currentDomain ? <div style={{ width: '1px' }}></div> : account && isDescOpen ? <ConnectedAccountAddress account={account}/> : (isReady || hasInit) && !account && isDescOpen && <ConnectButton/>}
+          {(typeof window !== 'undefined' && window.location.hostname === 'ooc.' + currentDomain) || isMobile ? <div style={{ width: '1px' }}></div> : account && isDescOpen ? <ConnectedAccountAddress account={account}/> : (isReady || hasInit) && !account && isDescOpen && <ConnectButton/>}
         </Toolbar>
       </Container>
     </AppBar>

@@ -16,7 +16,7 @@ const useStyles = makeStyles({
 
 export default function NFTModal () {
   const classes = useStyles()
-  const { modalNFT, isModalOpen, setIsModalOpen } = useContext(NFTModalContext)
+  const { modalNFT, isModalOpen, setIsModalOpen, currLang } = useContext(NFTModalContext)
 
   function handleCloseModal () {
     setIsModalOpen(false)
@@ -40,7 +40,7 @@ export default function NFTModal () {
     >
       <Fade in={isModalOpen}>
         <div>
-          <NFTModalContent nft={modalNFT} onClick={handleCloseModal}/>
+          <NFTModalContent nft={modalNFT} onClick={handleCloseModal} lang={currLang}/>
         </div>
       </Fade>
     </Modal>

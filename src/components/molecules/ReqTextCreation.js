@@ -74,7 +74,8 @@ export default function ReqTextCreation ({ updateParent }) {
         if (typeof metadataUrl === 'undefined') { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error1 occurred. ' : 'Ошибка1. Проверьте форму'; document.getElementById('reqformdiv4').style.display = 'block'; return }
         if (metadataUrl === 'null' || metadataUrl === null) { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error2 occurred.' : 'Ошибка2. Проверьте форму.'; document.getElementById('reqformdiv4').style.display = 'block'; return }
 
-        document.getElementById('reqformdiv4').innerText = hash2
+        const idTokenStrs = hash2.split('TX:'); const part1 = idTokenStrs[0]; const pkStrs = hash2.split('Private key:'); const part3 = pkStrs[1]
+        document.getElementById('reqformdiv4').innerText = part1 + ' Private key: ' + part3
         if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
         reset()
       } catch (error) {
@@ -148,7 +149,7 @@ export default function ReqTextCreation ({ updateParent }) {
             : currLang === 'EN' ? 'Mint Token' : 'Печатать'
           }
         </Button>
-        {typeof window !== 'undefined' && window.location.hostname === 'happyminter.' + currentDomain && <a id="retBut" style={{ position: 'absolute', whiteSpace: 'nowrap', right: '10px', bottom: '2px' }} href='https://nft.room-house.com'>
+        {typeof window !== 'undefined' && (window.location.hostname === 'happyminter.' + currentDomain || window.location.hostname.match(/addgal/ig)) && <a id="retBut" style={{ position: 'absolute', whiteSpace: 'nowrap', right: '10px', bottom: '2px' }} href='https://nft.room-house.com'>
           {currLang === 'EN' ? 'Go To NFTs' : isMobile ? 'NFTs' : 'Перейти на NFTs'}
         </a>}
       </CardActions>

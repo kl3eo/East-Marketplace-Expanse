@@ -11,9 +11,9 @@ import { getData, setCurrentDisp, setLoading, setFullyLoaded, setSomethingLoaded
 import { store } from '../store/store'
 import { isMobile } from 'react-device-detect'
 
-const currentServer = process.env.CURRENT_SERVER
+// const currentServer = process.env.CURRENT_SERVER
 const currentDomain = 'room-house.com'
-const currentServerPort = process.env.CURRENT_SERVER_PORT
+// const currentServerPort = process.env.CURRENT_SERVER_PORT
 
 const randomBeauty = Math.floor(Math.random() * 1024)
 const mydocs = typeof window !== 'undefined' && window.location.hostname === 'mydocs' + '.' + currentDomain
@@ -48,9 +48,9 @@ export default function Home () {
     const paths = asPath.split('?')
     if (paths[1] && paths[1].length) {
       console.log('path', paths[1])
-      const t = decodeURIComponent(paths[1]).length > 2 ? decodeURIComponent(paths[1]) : 'Please refine your search to contain at least 3 symbols!'
-      if (!lookupStr.length && !t.match(/(&|\||!)/g)) dispatch(setCateg(t))
-      if (lookupStr.length || t.match(/(&|\||!)/g)) { dispatch(setLookup(t)); dispatch(setSomethingLoaded(true)) }
+      const t = decodeURIComponent(paths[1]).length > 2 || decodeURIComponent(paths[1]).match(/^\d+$/) ? decodeURIComponent(paths[1]) : 'Please refine your search to contain at least 3 symbols!'
+      if (!lookupStr.length && !t.match(/(&|\||!)/g) && !t.match(/^\d+$/)) dispatch(setCateg(t))
+      if (lookupStr.length || t.match(/(&|\||!)/g) || t.match(/^\d+$/)) { dispatch(setLookup(t)); dispatch(setSomethingLoaded(true)) }
     }
     // if (!/my-nfts$/i.test(paths[0]) && typeof window !== 'undefined' && window.location.hostname === 'mydocs' + '.' + currentDomain) window.location.href = '/my-nfts'
   }, [])
@@ -82,10 +82,11 @@ export default function Home () {
       fData.append('sixinro', goodNotebook)
       if (typeof window !== 'undefined') fData.append('loco', window.location.hostname)
       if (categStr && categStr.length) fData.append('categstr', categStr)
+      if (window.location.hostname === 'gal' + '.' + currentDomain) fData.append('theme', 'dorm')
       if (window.location.hostname === 'nudenft' + '.' + currentDomain) fData.append('theme', 'nude')
       if (window.location.hostname === 'shopping' + '.' + currentDomain) fData.append('theme', 'eshopping')
       if (window.location.hostname === 'selfi' + '.' + currentDomain || window.location.hostname === 'selfie' + '.' + currentDomain) fData.append('theme', 'portrait')
-      await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+      await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
         .then((response) => response.json())
         .then((result) => { rawData = result.map((element) => parseInt(element[0])); rawData = rawData.filter(item => item !== 9598); dispatch(setNum(rawData.length)) })
         .catch((err) => { console.log('Fetch fData Error', err) })
@@ -98,10 +99,11 @@ export default function Home () {
       fData.append('sixinro', goodNotebook)
       if (typeof window !== 'undefined') fData.append('loco', window.location.hostname)
       if (categStr && categStr.length) fData.append('categstr', categStr)
+      if (typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain) fData.append('theme', 'dorm')
       if (typeof window !== 'undefined' && window.location.hostname === 'nudenft' + '.' + currentDomain) fData.append('theme', 'nude')
       if (typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain) fData.append('theme', 'eshopping')
       if (typeof window !== 'undefined' && (window.location.hostname === 'selfi' + '.' + currentDomain || window.location.hostname === 'selfie' + '.' + currentDomain)) fData.append('theme', 'portrait')
-      await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
+      await fetch('/cgi2/get_data.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' })
         .then((response) => response.json())
         .then((result) => { rawData = result.map((element) => parseInt(element[0])); rawData = rawData.filter(item => item !== 9598); dispatch(setNum(rawData.length)) })
         .catch((err) => { console.log('Fetch fData Error', err) })
@@ -282,6 +284,6 @@ export default function Home () {
   if (!fullyLoaded && !isLoading && !nfts.length && lookupStr.length === 0 && categStr.length === 0) return <LinearProgress style={{ marginTop: '64px' }}/>
 
   return (
-    typeof window !== 'undefined' && window.location.hostname !== 'happyminter' + '.' + currentDomain && window.location.hostname !== 'happydox' + '.' + currentDomain && !window.location.hostname.match(/tokenizer/ig) && <NFTCardList nfts={nfts} setNfts={setNfts} withCreateNFT={false}/>
+    typeof window !== 'undefined' && window.location.hostname !== 'happyminter' + '.' + currentDomain && window.location.hostname !== 'happydox' + '.' + currentDomain && !window.location.hostname.match(/tokenizer/ig) && !window.location.hostname.match(/addgal/ig) && <NFTCardList nfts={nfts} setNfts={setNfts} withCreateNFT={false}/>
   )
 }

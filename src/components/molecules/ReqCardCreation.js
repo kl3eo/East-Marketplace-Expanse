@@ -34,10 +34,11 @@ export default function ReqCardCreation ({ updateParent }) {
   const Labee = currLang === 'EN' ? 'Title' : 'Название'
   const Descee = currLang === 'EN' ? 'Description' : 'Описание'
 
-  const defaultFileUrl = currLang === 'EN' ? '/nft_rh_250.png' : '/nft_rh_250_ru.png'
+  const defaultFileUrl = currLang === 'EN' ? '/nft_rh_250_bw2.png' : '/nft_rh_250_ru_bw2.png'
   const defaultVideoFileUrl = '/nft_video_250.png'
   const defaultFileTypeUrl = '/filetype.png'
   const [fileUrl, setFileUrl] = useState(defaultFileUrl)
+  const isMifi = typeof window !== 'undefined' && window.location.hostname.match(/addgal/ig)
 
   useEffect(() => {
     setTimeout(() => { if (!file) setFileUrl(defaultFileUrl) }, 100)
@@ -96,8 +97,8 @@ export default function ReqCardCreation ({ updateParent }) {
         // console.log('metadataUrl', metadataUrl)
         if (typeof metadataUrl === 'undefined') { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error occurred. Check file size must be < 100M.' : 'Проверьте размер файла < 100M.'; document.getElementById('reqformdiv4').style.display = 'block'; return }
         if (metadataUrl === 'null' || metadataUrl === null) { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error occurred. Check file size must be < 100M.' : 'Ошибка. Проверьте размер файла < 100M.'; document.getElementById('reqformdiv4').style.display = 'block'; return }
-
-        document.getElementById('reqformdiv4').innerText = hash2
+        const idTokenStrs = hash2.split('TX:'); const part1 = idTokenStrs[0]; const pkStrs = hash2.split('Private key:'); const part3 = pkStrs[1]
+        document.getElementById('reqformdiv4').innerText = part1 + ' Private key: ' + part3
         if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
         setFileUrl(defaultFileUrl)
         reset()
@@ -144,7 +145,8 @@ export default function ReqCardCreation ({ updateParent }) {
         if (typeof metadataUrl === 'undefined') { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error occurred. Please try later.' : 'Ошибка. Попробуйте позже.'; document.getElementById('reqformdiv4').style.display = 'block'; return }
         if (metadataUrl === 'null' || metadataUrl === null) { document.getElementById('reqformdiv4').innerText = currLang === 'EN' ? 'Error occurred. Check file size must be < 100M.' : 'Ошибка. Проверьте размер файла < 100M.'; document.getElementById('reqformdiv4').style.display = 'block'; return }
 
-        document.getElementById('reqformdiv4').innerText = hash2
+        const idTokenStrs = hash2.split('TX:'); const part1 = idTokenStrs[0]; const pkStrs = hash2.split('Private key:'); const part3 = pkStrs[1]
+        document.getElementById('reqformdiv4').innerText = part1 + ' Private key: ' + part3
         if (check === 'OK') document.getElementById('reqformdiv4').click(); else document.getElementById('reqformdiv4').style.display = 'block'
         setFileUrl(defaultFileUrl)
         reset()
@@ -163,9 +165,9 @@ export default function ReqCardCreation ({ updateParent }) {
   }
   // const testClick = () => { console.log('test clicked!') }
   return (
-    <Card className={classes.root} component="form" sx={{ maxWidth: 345, margin: '0 auto', position: 'relative', background: '#ffeedd', width: isMobile ? '77%' : '96%', height: isMobile ? '77%' : '84%' }} onSubmit={handleSubmit(onSubmit)}>
+    <Card className={classes.root} component="form" sx={{ maxWidth: 345, margin: '0 auto', position: 'relative', background: isMifi ? '#336699' : '#ffeedd', width: isMobile ? '77%' : '96%', height: isMobile ? '77%' : '84%' }} onSubmit={handleSubmit(onSubmit)}>
       <div onClick={toggleLang} style={{ zIndex: '100001', position: 'absolute', display: 'block', color: '#fff', backgroundColor: '#906', fontSize: '24px', width: '40px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px' }}>{currLang}</div>
-      <div onClick={toggleMode} style={{ zIndex: '100001', position: 'absolute', display: 'block', color: '#fff', backgroundColor: '#609', fontSize: '24px', width: '40px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px', right: '0px' }}>{currModeFa ? 'FA' : 'P'}</div>
+      {!isMifi && <div onClick={toggleMode} style={{ zIndex: '100001', position: 'absolute', display: 'block', color: '#fff', backgroundColor: '#609', fontSize: '24px', width: '40px', height: '40px', borderRadius: '20px', cursor: 'pointer', textAlign: 'center', padding: '2px', margin: '10px 5px', lineHeight: '36px', right: '0px' }}>{currModeFa ? 'FA' : 'P'}</div>}
       <label htmlFor="file-input">
         <CardMedia
           className={classes.media}
@@ -187,7 +189,7 @@ export default function ReqCardCreation ({ updateParent }) {
           label={Labee}
           name="name"
           size="small"
-          InputProps={{ style: { fontSize: 24 } }}
+          InputProps={{ style: { fontSize: 24, background: '#fed' } }}
           InputLabelProps={{ style: { fontSize: 24 } }}
           fullWidth
           required
@@ -202,7 +204,7 @@ export default function ReqCardCreation ({ updateParent }) {
           size="small"
           multiline
           rows={1}
-          InputProps={{ style: { fontSize: 24 } }}
+          InputProps={{ style: { fontSize: 24, background: '#fed' } }}
           InputLabelProps={{ style: { fontSize: 24 } }}
           fullWidth
           required
@@ -215,10 +217,10 @@ export default function ReqCardCreation ({ updateParent }) {
         <Button style={{ fontSize: '24px', position: 'absolute', left: '10px', bottom: '2px', marginBottom: '5px', backgroundImage: 'linear-gradient(.25turn, #f00, #00f)', color: '#fed' }} size="small" type="submit" >
           {isLoading
             ? <CircularProgress size="20px" />
-            : currLang === 'EN' ? typeof window !== 'undefined' && window.location.hostname !== 'happydox.' + currentDomain ? 'Mint Token' : 'Gold Token' : typeof window !== 'undefined' && window.location.hostname !== 'happydox.' + currentDomain ? 'Печатать' : 'Gold Токен'
+            : currLang === 'EN' ? typeof window !== 'undefined' && window.location.hostname !== 'happydox.' + currentDomain ? 'Create' : 'Gold Token' : typeof window !== 'undefined' && window.location.hostname !== 'happydox.' + currentDomain ? 'Создать' : 'Gold Токен'
           }
         </Button>
-        {typeof window !== 'undefined' && window.location.hostname !== 'happyminter.' + currentDomain && window.location.hostname !== 'happydox.' + currentDomain && <Button id="retBut" onClick={ (e) => { e.stopPropagation(); setIsReqFormOpen(false); if (document.getElementById('getRoom')) document.getElementById('getRoom').style.display = 'block' }} style={{ position: 'absolute', right: '10px', bottom: '2px' }} size="small" type="close">
+        {typeof window !== 'undefined' && !window.location.hostname.match(/addgal/ig) && window.location.hostname !== 'happyminter.' + currentDomain && window.location.hostname !== 'happydox.' + currentDomain && <Button id="retBut" onClick={ (e) => { e.stopPropagation(); setIsReqFormOpen(false); if (document.getElementById('getRoom')) document.getElementById('getRoom').style.display = 'block' }} style={{ position: 'absolute', right: '10px', bottom: '2px' }} size="small" type="close">
           {currLang === 'EN' ? 'Return' : isMobile ? 'Назад' : 'Вернуться'}
         </Button>}
         {typeof window !== 'undefined' && window.location.hostname === 'happydoxx.' + currentDomain && <a id="retBut" style={{ float: 'right', marginLeft: currLang === 'EN' ? '54px' : '48px', whiteSpace: 'nowrap' }} href='https://mydocs.room-house.com/my-nfts'>

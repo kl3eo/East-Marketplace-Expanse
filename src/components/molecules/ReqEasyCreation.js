@@ -243,6 +243,7 @@ export default function ReqEasyCreation () {
         document.getElementById('reqformdiv4').innerText = '0x' + checksum
         // document.getElementById('alerter').innerHTML = 'Click to Copy 0x' + checksum.substr(0, 6) + '..'
         document.getElementById('alerter').innerHTML = document.getElementById('reqformdiv4').innerText === csInBc ? 'OK Badge for Token #' + gtId : 'Error: Wrong Badge for Token #' + gtId
+        // console.log('Here inner is', document.getElementById('reqformdiv4').innerText, 'csinbc is', csInBc)
         document.getElementById('reqformdiv4').innerText === csInBc && window.self !== window.top && await sender2(creatorInBc)
         if (window.self === window.top) document.getElementById('alerter').style.display = 'block'
         // setFileUrl(defaultFileUrl)

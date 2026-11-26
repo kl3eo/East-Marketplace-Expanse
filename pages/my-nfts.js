@@ -9,7 +9,7 @@ import { mapCreatedAndOwnedTokenIdsAsMarketItems } from '../src/utils/nft'
 import UnsupportedChain from '../src/components/molecules/UnsupportedChain'
 // import ConnectWalletMessage from '../src/components/molecules/ConnectWalletMessage'
 import { useDispatch, useSelector } from 'react-redux'
-import { setCurrentDisp, setLoading, setFullyLoaded, setLightBgr } from '../store/actions/dataAction'
+import { setCurrentDisp, setLoading, setFullyLoaded, setLightBgr, setScalingAllowed } from '../store/actions/dataAction'
 import { store } from '../store/store'
 // import { isMobile } from 'react-device-detect'
 
@@ -27,13 +27,12 @@ export default function CreatorDashboard () {
   const dispatch = useDispatch()
   const storedFilteredItemsList = useSelector(state => state.storedFilteredItemsList)
   const { lookupStr, categStr, beau, looping } = storedFilteredItemsList
+
   useEffect(() => {
     setHasWindowEthereum(window.ethereum)
-    // dispatch(setCateg(''))
-    // dispatch(setLookup(''))
-    // if (document.getElementById('searchInput')) document.getElementById('searchInput').value = ''
     // document.body.style.zoom = typeof window !== 'undefined' && window.location.hostname === 'ooc' + '.' + currentDomain ? '110%' : '110%' // this not working in FF, good in Chrome/Opera
     dispatch(setLightBgr(false))
+    dispatch(setScalingAllowed(false))
     setIsDescOpen(true)
     setIsReqFormOpen(false)
   }, [])

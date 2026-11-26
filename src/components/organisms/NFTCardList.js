@@ -18,7 +18,7 @@ import { useRouter } from 'next/router'
 import { mapCreatedAndOwnedTokenIdsAsMarketItemsOld, mapAvailableMarketItems } from '../../utils/nft'
 import { store } from '../../../store/store'
 import { useDispatch, useSelector } from 'react-redux'
-import { setAutoScroll, setCurrentDisp, setCurrentSlice, getData, setFullyLoaded, setChu, setLoading, setLooping, setRelo, setNum, setCurrDiff } from '../../../store/actions/dataAction'
+import { setAutoScroll, setCurrentDisp, setCurrentSlice, getData, setFullyLoaded, setChu, setLoading, setLooping, setRelo, setNum, setCurrDiff, setCurrentTops } from '../../../store/actions/dataAction'
 import { NFTModalContext } from '../providers/NFTModalProvider'
 import axios from 'axios'
 
@@ -65,9 +65,10 @@ const hiResScreen = typeof window !== 'undefined' && window.screen.width >= 1920
 const hiResScreen2 = typeof window !== 'undefined' && window.screen.width > 2400
 const hiResScreen3 = typeof window !== 'undefined' && window.screen.width > 2880 */
 
-const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
+// const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
 
 export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
+  const arrayTops = []
   const { pathname } = useRouter()
   const bigger = pathname === '/my-nfts'
   const classes = useStyles()
@@ -93,11 +94,10 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   // const lazyLoaderCatchParam = isMobb ? -225 : hiResScreen3 ? -150 : hiResScreen2 ? -120 : hiResScreen1 ? -90 : hiResScreen ? -64 : standardLaptop ? -16 : -36 // ?! ad hoc: as "Ctrl-" increases width, this param should compensate for cond1 (see below)
   const lazyLoaderCatchParam = isMobb ? 0 : -48
   const loadStr = nfts.length ? currLang === 'EN' ? 'loading' : 'загрузка' : ''
-  const pleaseWait = currLang === 'EN' ? '..please wait..' : '..секундочку..'
+  // const pleaseWait = currLang === 'EN' ? '..please wait..' : '..секундочку..'
   const contiNue = currLang === 'EN' ? 'CLICK TO CONTINUE' : 'ПРОДОЛЖИТЬ?'
   const Cancel = <a href='' onClick='window.location.reload()'>Cancel</a>
   const commonInformer = <div id={'commonInformer'} style={{ zIndex: '1012', display: 'none', position: 'fixed', width: '360px', height: '480px', borderRadius: '0.5vw', background: '#fed', color: '#369', padding: '5px', fontSize: '16px', textAlign: 'center' }}><div style={{ display: 'table-cell', verticalAlign: 'middle', margin: '0 auto' }}><div id={'informer_text'} style={{ width: '100%', fontSize: '14px', lineHeight: '24px', textAlign: 'left', padding: '3px' }}>Hash Match: &#x2705; OK, &#x274C; no, ? no data<hr/><div><b>File:</b> <span id={'informer_text_0'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>File Size:</b> <span id={'informer_text_0a'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Sha256:</b> <span id={'informer_text_1'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ fontSize: '24px' }} id={'informer_checkbox_1'}></span><span style={{ display: 'none' }} id={'informer_hidden_1'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_1_').innerText) }>Copy</span></div><div><b>Creator:</b> <span id={'informer_text_6'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ display: 'none' }} id={'informer_hidden_6'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_6_').innerText) }>Copy</span></div><div><b>TX with data:</b> <span id={'informer_text_3'} style={{ background: '#fff', padding: '2px' }}></span><span style={{ display: 'none' }} id={'informer_hidden_3'}></span>&nbsp;<span style={{ cursor: 'pointer', color: '#963' }} onClick={ async () => await navigator.clipboard.writeText(document.getElementById('informer_hidden_3_').innerText) }>Copy</span></div><div><b>Token ID:</b> <span id={'informer_text_7'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Minted at:</b> <span id={'informer_text_2'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Mint in Block:</b> <span id={'informer_text_5'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Title:</b> <span id={'informer_text_8'} style={{ background: '#fff', padding: '2px' }}></span></div><div><b>Description:</b> <span id={'informer_text_4'} style={{ background: '#fff', padding: '2px' }}></span></div></div><div style={{ width: '75px', textAlign: 'center', position: 'absolute', bottom: isMobile ? '22vh' : '2vw', right: isMobile ? '33vw' : '5px' }} onClick={() => { document.getElementById('commonInformer').style.display = 'none' }}><span style={{ display: 'inline', background: 'transparent', border: '1px solid #222', borderRadius: '3px', padding: '4px', cursor: 'pointer' }}>Close</span></div></div></div>
-  // const forumContainer = <div id={'forumContainer'} style={{ position: 'fixed', zIndex: '1112', textAlign: 'center', width: '100vw', height: '100vh', display: 'table', background: 'transparent' }}><div id={'forumBox'} style={{ verticalAlign: 'middle', display: 'table-cell', width: '60%', height: '60%', margin: '0 auto', minWidth: '360px', minHeight: '480px', borderRadius: '2vw', background: '#fed', color: '#369', padding: '5%', fontSize: '96px', textAlign: 'center', opacity: '0', border: '3px' }}>Hi!</div></div>
   let lastScrollTop = 0
   let beforeLastScrollTop = 0
   let directionUpDown = 1 // down
@@ -113,7 +113,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const { num, lookupStr, fullyLoaded, scalingAllowed } = storedFilteredItemsList
       const to = num < 5 ? 1500 : num < 17 ? 1500 : 2000
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? 24 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 24 : 24
+      const numParam = isMobb ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
       if (lookupStr.length && num) { if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'; if (document.getElementById('stats_bar')) document.getElementById('stats_bar').style.display = 'none'; const items = currLang === 'EN' ? num === 1 ? 'item found' : 'items found' : num === 1 ? 'найден' : 'найдены'; dispatch(setFullyLoaded(false)); console.log('falser 15'); setLoadingMsg(num + ' ' + items); setNumFound(num); dispatch(setNum(0)); setTimeout(() => { if (num > numParam && !fullyLoaded) { setLoadingMsg('click to pause'); /* dispatch(setFullyLoaded(false)); */ if (isMobb) { document.getElementById('fixbar').style.display = 'inline' } } }, to) }
     }, 5000)
     fullyLoaded ? setLoadingMsg('') : console.log('toggled FL to', fullyLoaded)
@@ -170,7 +170,9 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, 1000)
     maxOffs = 0; recently = 0; lastScrollTop = 0; beforeLastScrollTop = 0; canRoll = 0
   }, [categStr])
-
+  useEffect(() => {
+    setTimeout(() => { /* alert('Here array of tops is ' + arrayTops); */ dispatch(setCurrentTops(arrayTops)) }, 3000)
+  }, [])
   useLayoutEffect(() => {
     return () => {
       window.removeEventListener('scroll', withRelo)
@@ -225,10 +227,11 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const storedFilteredItemsList = state.storedFilteredItemsList
       const { currDiff, scalingAllowed, looping, rollFlag } = storedFilteredItemsList
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb && isMifi ? 24 : isMobb ? 24 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 24 : 24
+      const numParam = isMobb ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
+      const hackATon = 1
       const approxRows = currentSlice < 1 && currDiff === 0 ? parseInt((document.body.offsetHeight - window.innerHeight) / 16) : parseInt((document.body.offsetHeight - window.innerHeight) / numParam)
       // this param tells how many new items appear on scroll up/down the edge of the frame; default is 6 for 6/12-in-row, 4 for 4-in-row
-      const itemsInRow = isMobile ? 1 : approxRows < 240 ? scalingAllowed && hiResScreen ? 6 : goodNotebook ? 6 : 4 : approxRows < 400 ? 2 : 1 // 200 -> 240 ?
+      const itemsInRow = isMobile ? 1 : approxRows < 240 ? scalingAllowed && hiResScreen ? 12 : goodNotebook ? 6 : 4 : approxRows < 400 ? 2 : 1 // 200 -> 240 ?
       // const itemsInRow = 1 // ?!
       const step = isMobb ? approxRows === 1 ? 4000 : 2000 : 500
       // console.log('pageOffset is', window.pageYOffset, 'step is', step, 'length is', storedFilteredItems.length, 'slice is', currentSlice, 'height is', document.body.offsetHeight, 'inH', window.innerHeight)
@@ -256,18 +259,15 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       // console.log('cond1 is', window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam, 'dir is', directionUpDown, 'maooff is', maxOffs, 'cond2', currentSlice < 2 + currDiff, 'length is', storedFilteredItems.length, 'cond3', storedFilteredItems.length > numParam + itemsInRow * currDiff, 'TOTAL_CONDITION_TO_SCROLL_DOWN', (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10)) && currentSlice <= (2 + currDiff) && storedFilteredItems.length && storedFilteredItems.length > numParam + itemsInRow * currDiff && (directionUpDown || autoScroll) && !recently))
 
       if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10)) && currentSlice <= (2 + currDiff) && storedFilteredItems.length && storedFilteredItems.length > numParam + itemsInRow * currDiff && (directionUpDown || autoScroll) && !recently) {
-        // if (autoScroll) canRoll = 1 // good, double take on first scroll down
-        // if ((!mydocs && !goodNotebook) || autoScroll || hiResScreen) canRoll = 1 // no double take on first scroll down
-        // console.log('1', window.scrollMaxY, '2', window.pageYOffset)
         if (autoScroll || (scalingAllowed && hiResScreen) || rollFlag) canRoll = 1
-        canRoll = 1 // no double take on first scroll down
+        canRoll = 1 // double take on first scroll down
         if (!dimmed) setDimmed(true)
-
+        // console.log('Here numparam', numParam, 'itemsinrow', itemsInRow, 'currdiff', currDiff)
         const slicedStoredFilteredItems = storedFilteredItems.slice(itemsInRow + itemsInRow * currDiff, numParam + itemsInRow + itemsInRow * currDiff)
-
+        const llTimeOut = isMobb ? 500 : autoScroll ? 5000 : 1000
         if (withRetard) clearTimeout(retardSlice)
         document.getElementById('toggleLightBgr').style.backgroundColor = '#369'
-        const retard = isMobb ? 50 : 2000 // 1000 if have double take on first scroll down (?!)
+        const retard = isMobb ? 50 : 500 // 1000 if have double take on first scroll down (?!)
         if (withRetard) {
           setLoadingMsg('')
           retardSlice = setTimeout(() => {
@@ -304,20 +304,19 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
           setChunkLoaded(false)
           if (scrollingDisabled) { enableScrolling(); console.log('Enabled scroll!') }
         }
-        const llTimeOut = isMobb ? 2000 : autoScroll ? 5000 : 2000
         clearTimeout(downTimeout)
         downTimeout = setTimeout(() => { if (!isMobb && canRoll) dispatch(setCurrDiff(currDiff + 1)); recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10))) { if (isMobb) { setTimeout(() => { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }, 1000) } else { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) } } canRoll = 1 }, llTimeOut)
         recently = 1
       }
       // ask to load more
-      // console.log('currDiff', currDiff, 'length', storedFilteredItems.length, 'numParam', numParam, 'items', itemsInRow)
+      // console.log('currDiff', currDiff, 'length', storedFilteredItems.length, 'numParam', numParam, 'items', itemsInRow, 'slice', currentSlice)
 
-      if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10)) && currentSlice <= (2 + currDiff) && storedFilteredItems.length && storedFilteredItems.length === numParam + itemsInRow * currDiff && (currDiff || (scalingAllowed && hiResScreen)) && !scrollingDisabled && !looping) {
-        document.getElementById('toggleLightBgr').style.fontSize = '36px'
+      if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10)) && currentSlice <= (2 + currDiff) && storedFilteredItems.length && storedFilteredItems.length === numParam + itemsInRow * currDiff && (currDiff || (scalingAllowed && hiResScreen) || hackATon) && !scrollingDisabled && !looping) {
+        // document.getElementById('toggleLightBgr').style.fontSize = '36px'
+        document.getElementById('toggleLightBgr').style.backgroundColor = '#369' // setTimeout(() => { document.getElementById('toggleLightBgr').style.backgroundColor = '#234' }, 2000)
         setLoadingMsg('')
         setUpDown('')
         setChunkLoaded(true)
-        // if (autoScroll || isMobb) document.getElementById('continu_bar').click()
         document.getElementById('continu_bar').click()
         setTimeout(() => { if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'; console.log('onclicli') }, 1000)
       }
@@ -326,7 +325,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
         if (!dimmed) setDimmed(true)
         if (withRetard) clearTimeout(retardSlice)
         document.getElementById('toggleLightBgr').style.backgroundColor = '#369'
-        const retard = isMobb ? 50 : 1000
+        const retard = isMobb ? 50 : 500
         canRoll = 1 // ?!
         if (!isMobb) {
           retardSlice = setTimeout(() => {
@@ -411,34 +410,34 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     }
 
     if (nft.owner === account && ((nft.creator === account && nft.isLocked) || toBurn)) {
-      return <NFTCard nft={nft} action="burn" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="burn" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === account && nft.creator === account && !nft.isLocked && !transferShown) {
-      return <NFTCard nft={nft} action="sell" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="sell" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === account && !nft.hasMarketApproval && nft.price && nft.creator !== account && !nft.isLocked && !mydocs) {
-      return <NFTCard nft={nft} action="approve" updateNFT={() => updateNFT(index, nft.tokenId)} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="approve" updateNFT={() => updateNFT(index, nft.tokenId)} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === account && !nft.isLocked && !transferShown) {
-      return <NFTCard nft={nft} action="sell" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="sell" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last1 result', result); updateAfterBurn(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch1 update_10_last Error', err); await fetch('https://' + resServer + '.' + currentDomain + resServerPort + '/cgi/update_10_last.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_10_last2 result', result); updateAfterBurn(index, nft.tokenId) }).catch((err) => { console.log('Fetch2 update_10_last Error', err) }) }); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'selling token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === account && !nft.isLocked && transferShown) {
-      return <NFTCard nft={nft} action="transfer" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); fData.append('id', nft.tokenId); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await axios.post('/api/transfer_post', fData, { headers: { 'Content-Type': 'multipart/form-data' } }); updateNFT(index, nft.tokenId); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'transfering token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="transfer" updateNFT={async () => { const fData = new FormData(); fData.append('pass', 'lollol'); fData.append('id', nft.tokenId); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); await axios.post('/api/transfer_post', fData, { headers: { 'Content-Type': 'multipart/form-data' } }); updateNFT(index, nft.tokenId); const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'transfering token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req) }} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === ethers.constants.AddressZero && nft.seller === account && !nft.sold && !nft.isLocked) {
-      return <NFTCard nft={nft} action="cancel" updateNFT={async () => { const fData = new FormData(); fData.append('tok', nft.tokenId); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); fData.append('loco', location.hostname); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch update_db_one Error', err); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch((err) => { console.log('Fetch update_db_one Error', err) }) }) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="cancel" updateNFT={async () => { const fData = new FormData(); fData.append('tok', nft.tokenId); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); fData.append('loco', location.hostname); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch update_db_one Error', err); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch((err) => { console.log('Fetch update_db_one Error', err) }) }) }} onCliCliCli={onCliCliCli} />
     }
 
     if (nft.owner === ethers.constants.AddressZero && !nft.isLocked) {
-      return <NFTCard nft={nft} action="buy" updateNFT={async () => { const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'bought token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req); updateNFT(index, nft.tokenId); const fData = new FormData(); fData.append('tok', nft.tokenId); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); fData.append('loco', location.hostname); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch update_db_one Error', err); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch((err) => { console.log('Fetch update_db_one Error', err) }) }) }} onCliCliCli={onCliCliCli} />
+      return <NFTCard reportTop={reportTop} nft={nft} action="buy" updateNFT={async () => { const emailHtml = render(<EmailCard nft={nft} mes={values.message.length ? values.message : 'by ' + nft.owner} who={values.subject.length ? values.subject : 'bought token ' + nft.tokenId} />); const req = await sendEmail(values.email.length ? values.email : 'alexshevlakov@yandex.ru', description, emailHtml); console.log('send_email req is', req); updateNFT(index, nft.tokenId); const fData = new FormData(); fData.append('tok', nft.tokenId); fData.append('pass', 'lollol'); if (mydocs) fData.append('network', 'hd'); if (split96) fData.append('network', 'hd96'); fData.append('loco', location.hostname); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch(async (err) => { console.log('Fetch update_db_one Error', err); await fetch('https://' + currentServer + '.' + currentDomain + currentServerPort + '/cgi/update_db_one.pl', { body: fData, method: 'post', enctype: 'multipart/form-data' }).then((response) => response.json()).then((result) => { console.log('update_db_one result', result); updateNFT(index, nft.tokenId) }).catch((err) => { console.log('Fetch update_db_one Error', err) }) }) }} onCliCliCli={onCliCliCli} />
     }
 
-    return <NFTCard nft={nft} action="none"/>
+    return <NFTCard reportTop={reportTop} nft={nft} action="none"/>
   }
 
   const onCli = () => {
@@ -480,9 +479,10 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   async function onCliCli (e) {
     e.stopPropagation()
     disableScrolling()
+    if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'none'
     if (!chunkLoaded) return
     dispatch(setFullyLoaded(false)); console.log('falser 5')
-    if (!isMobb && window.innerWidth > 1080) setLoadingMsg(pleaseWait)
+    // if (!isMobb && window.innerWidth > 1080) setLoadingMsg(pleaseWait)
     if (isMobb || window.innerWidth < 1280) setLoadingMsg('')
     setChunkLoaded(false)
     // console.log('onCliCli')
@@ -526,7 +526,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       dispatch(setFullyLoaded(true)); console.log('truer 4')
       enableScrolling()
       dispatch(setAutoScroll(false))
-      document.getElementById('continu_bar').innerHTML = 'FINISHED'
+      document.getElementById('continu_bar').innerHTML = 'FINISHED'; if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'none'
       document.getElementById('continu_bar').style.display = 'inline'
       dispatch(setLooping(true)) // this forbids repeats of onclicli
       setTimeout(() => { document.getElementById('continu_bar').style.display = 'none'; document.getElementById('continu_bar').innerHTML = contiNue }, 1000)
@@ -536,6 +536,8 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
 
     if (!isMobb && autoScroll) { console.log('scroll2'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) }
     if (!isMobb && !autoScroll) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
+    if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'block'
+    if (isMobb && !autoScroll) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
     console.log('light1'); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; document.getElementById('toggleLightBgr').style.fontSize = ' 20px' // set default
     if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'block'
     canRoll = 1
@@ -559,11 +561,13 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     toBurn ? setToBurn(false) : transferShown ? setToBurn(true) : console.log('transfer2', transferShown)
     transferShown ? setTransferShown(false) : toBurn ? console.log('transfer3', transferShown) : setTransferShown(true)
   }
-
+  const reportTop = (y) => {
+    arrayTops.push(window.pageYOffset + parseInt(y))
+  }
   const continu = <span id='continu_bar' onClick={onCliCli} style={{ zIndex: '1002', display: chunkLoaded ? 'inline' : 'none', backgroundColor: '#012' }}>{contiNue}</span>
 
-  // const keys = { 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 37: 1, 38: 1, 39: 1, 40: 1 }
-  const keys = { 37: 1, 38: 1, 39: 1, 40: 1 }
+  const keys = { 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 37: 1, 38: 1, 39: 1, 40: 1 }
+  // const keys = { 37: 1, 38: 1, 39: 1, 40: 1 }
 
   function preventDefault (e) {
     e.preventDefault()

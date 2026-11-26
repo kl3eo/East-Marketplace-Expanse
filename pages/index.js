@@ -7,7 +7,7 @@ import { LinearProgress } from '@mui/material'
 import UnsupportedChain from '../src/components/molecules/UnsupportedChain'
 import { mapAvailableMarketItems } from '../src/utils/nft'
 import { useDispatch, useSelector } from 'react-redux'
-import { getData, setCurrentDisp, setLoading, setFullyLoaded, setSomethingLoaded, setChu, setCateg, setLookup, setLooping, setNum, setBeau, setRelo, setCurrentSlice, setLightBgr, setRollFlag } from '../store/actions/dataAction'
+import { getData, setCurrentDisp, setLoading, setFullyLoaded, setSomethingLoaded, setChu, setCateg, setLookup, setLooping, setNum, setBeau, setRelo, setCurrentSlice, setLightBgr, setRollFlag, setScalingAllowed } from '../store/actions/dataAction'
 import { store } from '../store/store'
 import { isMobile } from 'react-device-detect'
 
@@ -19,6 +19,7 @@ const randomBeauty = Math.floor(Math.random() * 1024)
 const mydocs = typeof window !== 'undefined' && window.location.hostname === 'mydocs' + '.' + currentDomain
 const split96 = typeof window !== 'undefined' && window.location.hostname === 'split' + '.' + currentDomain
 const bestnft = typeof window !== 'undefined' && window.location.hostname === 'nft' + '.' + currentDomain
+const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
 const motivation = typeof window !== 'undefined' && window.location.hostname.match(/motivation/ig)
 const goodNotebook = typeof window !== 'undefined' && window.screen.width > 1600
 const hiResScreen = typeof window !== 'undefined' && window.screen.width >= 1920
@@ -41,6 +42,7 @@ export default function Home () {
     dispatch(getData([]))
     if (mydocs || split96 || bestnft) dispatch(setLightBgr(true))
     if (mydocs || split96 || bestnft || motivation) setIsDescOpen(false)
+    if (isMifi) { dispatch(setScalingAllowed(true)) }
     console.log('setting beau to', randomBeauty)
     dispatch(setBeau(randomBeauty))
     // here parse URL
@@ -54,12 +56,23 @@ export default function Home () {
     }
     // if (!/my-nfts$/i.test(paths[0]) && typeof window !== 'undefined' && window.location.hostname === 'mydocs' + '.' + currentDomain) window.location.href = '/my-nfts'
   }, [])
+
   useEffect(() => {
     if (typeof window !== 'undefined' && !isReqFormOpen) loadNFTs()
   }, [isReady, lookupStr, categStr, isReqFormOpen])
+
   useEffect(() => {
     // document.body.style.zoom = typeof window !== 'undefined' && window.location.hostname === 'ooc' + '.' + currentDomain ? '110%' : '110%'
     if (document.getElementById('stats_bar') && !isMobile) document.getElementById('stats_bar').style.display = 'block'
+
+    // this is a HACK to load more with doubles
+    const handleLoad = () => {
+      console.log('Yo, my page has completely loaded!'); setTimeout(() => { dispatch(setScalingAllowed(false)) }, 3000)
+    }
+    window.addEventListener('load', handleLoad)
+    return () => {
+      window.removeEventListener('load', handleLoad)
+    }
   }, [])
 
   async function loadNFTs () {
@@ -69,8 +82,8 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { storedFilteredItems, currentDisp, lookupStr, categStr, currentSlice, beau, scalingAllowed } = storedFilteredItemsList
-    const grab = scalingAllowed && hiResScreen ? 96 : 48
-    const nDisp = scalingAllowed && hiResScreen ? 24 : goodNotebook ? 12 : 12
+    const grab = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : 48
+    const nDisp = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     const nSizeArr = isMobile ? 1 : scalingAllowed && hiResScreen ? 12 : goodNotebook ? 6 : 4
     console.log('got current disp', currentDisp, 'lookup', lookupStr, 'categ', categStr, 'slice', currentSlice, 'beau', beau)
     let rawData = []
@@ -226,7 +239,7 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { scalingAllowed } = storedFilteredItemsList
-    const nDisp = scalingAllowed && hiResScreen ? 24 : goodNotebook ? 12 : 12
+    const nDisp = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     setTimeout(() => { dispatch(setLoading(false)); console.log('TIMEOUT2') }, 1000)
     const leave = data.slice(nDisp, data.length); let nowItems = [...items]
     let iii = 0; const k = Math.floor(leave.length / nDisp) + 1

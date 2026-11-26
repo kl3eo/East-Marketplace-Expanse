@@ -105,7 +105,6 @@ const NavBar = () => {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { scalingAllowed } = storedFilteredItemsList
-    // if (!scalingAllowed && hiResScreen) dispatch(setCurrDiff(4)) // ?! hack ash
     scalingAllowed ? dispatch(setScalingAllowed(false)) : dispatch(setScalingAllowed(true))
     setTimeout(() => { window.scrollTo({ top: 1, behavior: 'smooth' }) }, 200)
   }

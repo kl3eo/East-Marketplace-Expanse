@@ -89,7 +89,7 @@ async function getAndSetListingFee (marketplaceContract, setListingFee) {
   setListingFee(ethers.utils.formatUnits(listingFee, 'ether'))
 }
 
-export default function NFTCard ({ nft, action, updateNFT, onCliCliCli }) {
+export default function NFTCard ({ nft, reportTop, action, updateNFT, onCliCliCli }) {
   const { pathname } = useRouter()
   const bigger = pathname === '/my-nfts'
   const { setModalNFT, setIsModalOpen, isDescOpen, isReqFormOpen, isAnswerShown, setIsAnswerShown, currSize, currLang } = useContext(NFTModalContext)
@@ -115,7 +115,7 @@ export default function NFTCard ({ nft, action, updateNFT, onCliCliCli }) {
   const { name, description, image, tags } = nft
   // console.log('For token', nft.tokenId, 'num comments is', nft.numComments)
   const comms = currLang === 'RU' ? nft.numComments + ' комм.' : nft.numComments + ' comm.'
-  const numComments = nft.numComments && nft.numComments > 0 ? <div style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: isMobile ? '45px' : '24px', background: '#369', borderRadius: '10px', lineHeight: isMobile ? '48px' : '28px', color: '#fff', padding: isMobile ? '0px' : '5px' }}>{comms}</div> : ''
+  const numComments = nft.numComments && nft.numComments > 0 ? <div style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: isMobile ? '36px' : '1.25rem', background: '#369', borderRadius: '10px', lineHeight: isMobile ? '39px' : '1.3rem', color: '#fff', padding: isMobile ? '0px' : '5px' }}>{comms}</div> : ''
   const href = '/?' + description
   const localProvider = 0
   const regex = new RegExp(`${resServer}.${currentDomain}`)
@@ -298,13 +298,11 @@ export default function NFTCard ({ nft, action, updateNFT, onCliCliCli }) {
   useEffect(() => {
     getAndSetListingFee(marketplaceContract, setListingFee)
     if (mydocs) setPrice('100000000')
+    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 3000)
+    // console.log('bottom of card', tId, 'is', elemRect.bottom)
     // console.log('NFTCard nft is', nft)
     // checkSigned(nft)
   }, [])
-  /* useEffect(() => {
-    const m = image.replace('filename=', '').split('?'); if (typeof m[1] !== 'undefined' && m[1] !== 'undefined' && document.getElementById('labelFileName' + tId)) { document.getElementById('labelFileName' + tId).innerText = m[1] }
-    // console.log('NFTCard nft is', nft)
-  }, [image, isEdited]) */
 
   const dispatch = useDispatch()
   /*
@@ -548,7 +546,7 @@ Header set "Content-Disposition" "attachment; filename=\"%{FILENAME}e\"" env=FIL
   const clickToOpen = isReqFormOpen ? currLang === 'RU' ? 'ПОКАЗАТЬ ОТВЕТ' : 'SHOW ME ANSWER!' : '..'
   // const descToOpen = isReqFormOpen ? currLang === 'RU' ? 'ОТКРЫТЬ РАБОТЫ ХУДОЖНИКА' : 'MORE WORKS BY THIS ARTIST' : '..'
   const descToOpen = isReqFormOpen ? '' : '..'
-  const shortName = isMobile ? currName : currName.length > stringLengthLimit ? currName.substr(0, stringLengthLimit) + clickToOpen : currName
+  const shortName = isMobile && !isReqFormOpen ? currName : currName.length > stringLengthLimit ? currName.substr(0, stringLengthLimit) + clickToOpen : currName
   const shortDesc = isMobile ? description : description.length > stringLengthLimitDesc ? description.substr(0, stringLengthLimitDesc) + descToOpen : description // max 3 rows of text
   const currNameNoYears = currName.split(/\./); const currNameNoYear = currNameNoYears[0]
   // const badThingsHappen = shortName === 'Token Missing or Locked' && shortDesc === 'Reload the page'
@@ -562,7 +560,7 @@ Header set "Content-Disposition" "attachment; filename=\"%{FILENAME}e\"" env=FIL
   // checkSigned(nft)
   return (
     !isEdited
-      ? <Card
+      ? <Card id={'cf_' + tId}
         className={classes.root} sx={{ backgroundColor: lightBgr ? mydocs ? '#912' : '#fff' : mydocs ? '#912' : '#012', maxHeight: scalingAllowed && hiResScreen ? '25vh' : goodNotebook && !bigger ? isDescOpen ? mydocs || split96 ? '66vh' : '98vh' : mydocs || split96 ? 480 : '60vh' : null, minHeight: scalingAllowed && hiResScreen ? '22vh' : goodNotebook && !bigger ? isDescOpen ? mydocs || split96 ? '66vh' : 590 : mydocs || split96 ? '56vh' : 510 : null }}
         raised={isHovered}
         onMouseEnter={() => setIsHovered(true)}

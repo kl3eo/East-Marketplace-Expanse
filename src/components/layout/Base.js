@@ -11,6 +11,7 @@ import ReqFormMoti from '../organisms/ReqFormMoti'
 import NFTModalProvider from '../providers/NFTModalProvider'
 import { Web3Context } from '../providers/Web3Provider'
 import styles from './Button.module.css'
+import { store } from '../../../store/store'
 
 const currentDomain = 'room-house.com'
 
@@ -19,12 +20,18 @@ export default function BaseLayout ({ children }) {
   // const { setIsReqFormOpen } = useContext(NFTModalContext)
   const isLowOnEther = balance < 0
   const [showButton, setShowButton] = useState(false)
-  const scrollToTop = () => {
+  const scrollToNext = () => {
+    const state = store.getState()
+    const storedFilteredItemsList = state.storedFilteredItemsList
+    const addOn = isMobile ? 72 : 72
+    const { currentTops } = storedFilteredItemsList; let nextVal = 0; for (let i = 0, l = currentTops.length; i < l; i++) { if (currentTops[i] > window.pageYOffset + addOn) { nextVal = currentTops[i]; break } }
+    // minus height of NavBar
+    nextVal -= addOn
+    // if (isMobile && nextVal <= 0) alert('off ' + window.pageYOffset + ' nextval ' + nextVal)
     window.scrollTo({
-      top: 0,
+      top: isMobile ? nextVal > 0 ? nextVal : window.pageYOffset + 530 : nextVal || window.pageYOffset + 540,
       behavior: 'smooth' // for smoothly scrolling
     })
-    // setTimeout(() => { window.scrollTo({ top: 2, behavior: 'smooth' }) }, 1000)
     document.getElementById('toggleLightBgr').style.backgroundColor = '#234' // set default
   }
   const hideBackButton = typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile
@@ -52,8 +59,8 @@ export default function BaseLayout ({ children }) {
         {typeof window !== 'undefined' && (window.location.hostname.match(/motivation/ig) || window.location.hostname === 'nft' + '.' + currentDomain) && <ReqFormMoti/>}
       </NFTModalProvider>
       {showButton && (
-        <button onClick={scrollToTop} className={styles.back_to_top}>
-          &#8679;
+        <button id={'scroller'} onClick={scrollToNext} className={styles.back_to_top} style={{ background: '#090' }}>
+          &#8681;
         </button>
       )}
     </>

@@ -1,7 +1,8 @@
-import {GET_DATA, SET_CURRENT_DISP, SET_CURRENT_SLICE, SET_RELO, SET_LOADING, SET_LOOPING, SET_LOOKUP, SET_CATEG, SET_AUTO_SCROLL, SET_LIGHT_BGR, SET_NUM, SET_CHU, SET_FULLY_LOADED, SET_SOMETHING_LOADED, SET_SCALING_ALLOWED, DATA_ERROR, SET_BEAU, SET_CURR_DIFF, SET_ROLL_FLAG} from '../types'
+import {GET_DATA, SET_CURRENT_DISP, SET_CURRENT_SLICE, SET_RELO, SET_LOADING, SET_LOOPING, SET_LOOKUP, SET_CATEG, SET_AUTO_SCROLL, SET_LIGHT_BGR, SET_NUM, SET_CHU, SET_FULLY_LOADED, SET_SOMETHING_LOADED, SET_SCALING_ALLOWED, DATA_ERROR, SET_BEAU, SET_CURR_DIFF, SET_ROLL_FLAG, SET_CURRENT_TOPS} from '../types'
 
 const initialState = {
     storedFilteredItems:[],
+    currentTops:[],
     loading:true,
     fullyLoaded: true,
     scalingAllowed: false,
@@ -27,6 +28,11 @@ export default function(state = initialState, action){
         return {
             ...state,
             storedFilteredItems:action.payload
+        }
+        case SET_CURRENT_TOPS:
+        return {
+            ...state,
+            currentTops:action.payload
         }
         case SET_CURRENT_DISP:
         return {

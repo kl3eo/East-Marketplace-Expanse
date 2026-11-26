@@ -1,4 +1,4 @@
-import { isMobile } from 'react-device-detect'
+import { isMobile, isAndroid } from 'react-device-detect'
 import InfiniteScroll from 'react-infinite-scroll-component'
 import Grid from '@mui/material/Grid'
 import LinearProgress from '@mui/material/LinearProgress'
@@ -113,7 +113,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const { num, lookupStr, fullyLoaded, scalingAllowed } = storedFilteredItemsList
       const to = num < 5 ? 1500 : num < 17 ? 1500 : 2000
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
+      const numParam = isMobb ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
       if (lookupStr.length && num) { if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'; if (document.getElementById('stats_bar')) document.getElementById('stats_bar').style.display = 'none'; const items = currLang === 'EN' ? num === 1 ? 'item found' : 'items found' : num === 1 ? 'найден' : 'найдены'; dispatch(setFullyLoaded(false)); console.log('falser 15'); setLoadingMsg(num + ' ' + items); setNumFound(num); dispatch(setNum(0)); setTimeout(() => { if (num > numParam && !fullyLoaded) { setLoadingMsg('click to pause'); /* dispatch(setFullyLoaded(false)); */ if (isMobb) { document.getElementById('fixbar').style.display = 'inline' } } }, to) }
     }, 5000)
     fullyLoaded ? setLoadingMsg('') : console.log('toggled FL to', fullyLoaded)
@@ -227,7 +227,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const storedFilteredItemsList = state.storedFilteredItemsList
       const { currDiff, scalingAllowed, looping, rollFlag } = storedFilteredItemsList
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
+      const numParam = isMobb ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
       const hackATon = 1
       const approxRows = currentSlice < 1 && currDiff === 0 ? parseInt((document.body.offsetHeight - window.innerHeight) / 16) : parseInt((document.body.offsetHeight - window.innerHeight) / numParam)
       // this param tells how many new items appear on scroll up/down the edge of the frame; default is 6 for 6/12-in-row, 4 for 4-in-row

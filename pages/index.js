@@ -9,7 +9,7 @@ import { mapAvailableMarketItems } from '../src/utils/nft'
 import { useDispatch, useSelector } from 'react-redux'
 import { getData, setCurrentDisp, setLoading, setFullyLoaded, setSomethingLoaded, setChu, setCateg, setLookup, setLooping, setNum, setBeau, setRelo, setCurrentSlice, setLightBgr, setRollFlag, setScalingAllowed } from '../store/actions/dataAction'
 import { store } from '../store/store'
-import { isMobile } from 'react-device-detect'
+import { isMobile, isAndroid } from 'react-device-detect'
 
 // const currentServer = process.env.CURRENT_SERVER
 const currentDomain = 'room-house.com'
@@ -42,7 +42,7 @@ export default function Home () {
     dispatch(getData([]))
     if (mydocs || split96 || bestnft) dispatch(setLightBgr(true))
     if (mydocs || split96 || bestnft || motivation) setIsDescOpen(false)
-    if (isMifi) { dispatch(setScalingAllowed(true)) }
+    if (isMifi || bestnft || motivation) { dispatch(setScalingAllowed(true)) }
     console.log('setting beau to', randomBeauty)
     dispatch(setBeau(randomBeauty))
     // here parse URL
@@ -82,8 +82,8 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { storedFilteredItems, currentDisp, lookupStr, categStr, currentSlice, beau, scalingAllowed } = storedFilteredItemsList
-    const grab = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : 48
-    const nDisp = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
+    const grab = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : 48
+    const nDisp = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     const nSizeArr = isMobile ? 1 : scalingAllowed && hiResScreen ? 12 : goodNotebook ? 6 : 4
     console.log('got current disp', currentDisp, 'lookup', lookupStr, 'categ', categStr, 'slice', currentSlice, 'beau', beau)
     let rawData = []
@@ -239,7 +239,7 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { scalingAllowed } = storedFilteredItemsList
-    const nDisp = isMobile ? 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
+    const nDisp = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     setTimeout(() => { dispatch(setLoading(false)); console.log('TIMEOUT2') }, 1000)
     const leave = data.slice(nDisp, data.length); let nowItems = [...items]
     let iii = 0; const k = Math.floor(leave.length / nDisp) + 1

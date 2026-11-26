@@ -1,4 +1,4 @@
-import { isMobile } from 'react-device-detect'
+import { isMobile, isAndroid } from 'react-device-detect'
 import { useContext, useState, useEffect } from 'react'
 import LowOnBalanceTip from '../molecules/LowOnBalanceTip'
 import NavBar from '../molecules/NavBar'
@@ -26,7 +26,7 @@ export default function BaseLayout ({ children }) {
     const addOn = isMobile ? 72 : 72
     const { currentTops } = storedFilteredItemsList; let nextVal = 0; for (let i = 0, l = currentTops.length; i < l; i++) { if (currentTops[i] > window.pageYOffset + addOn) { nextVal = currentTops[i]; break } }
     // minus height of NavBar
-    nextVal -= addOn
+    nextVal = isAndroid ? nextVal - addOn + 1 : nextVal - addOn
     // if (isMobile && nextVal <= 0) alert('off ' + window.pageYOffset + ' nextval ' + nextVal)
     window.scrollTo({
       top: isMobile ? nextVal > 0 ? nextVal : window.pageYOffset + 530 : nextVal || window.pageYOffset + 540,

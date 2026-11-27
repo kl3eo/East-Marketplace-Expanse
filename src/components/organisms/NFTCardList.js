@@ -175,7 +175,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   }, [])
   useEffect(() => { // hack
     arrayTops = []; setTimeout(() => { dispatch(setCurrentTops(arrayTops)) }, 2000)
-  }, [scalingAllowed])
+  }, [scalingAllowed, isDescOpen])
   useLayoutEffect(() => {
     return () => {
       window.removeEventListener('scroll', withRelo)

@@ -304,7 +304,7 @@ export default function NFTCard ({ nft, reportTop, action, updateNFT, onCliCliCl
   }, [])
   useEffect(() => {
     setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
-  }, [scalingAllowed])
+  }, [scalingAllowed, isDescOpen])
   const dispatch = useDispatch()
   /*
 .htaccess for temp to download to filename param

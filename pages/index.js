@@ -40,9 +40,9 @@ export default function Home () {
     dispatch(setCurrentSlice(0))
     dispatch(setCurrentDisp(0))
     dispatch(getData([]))
-    if (mydocs || split96 || bestnft) dispatch(setLightBgr(true))
+    if (mydocs || split96 || bestnft || motivation) dispatch(setLightBgr(true))
     if (mydocs || split96 || bestnft || motivation) setIsDescOpen(false)
-    if (isMifi || bestnft || motivation) { dispatch(setScalingAllowed(true)) }
+    if (isMifi) { dispatch(setScalingAllowed(true)) }
     console.log('setting beau to', randomBeauty)
     dispatch(setBeau(randomBeauty))
     // here parse URL
@@ -65,9 +65,9 @@ export default function Home () {
     // document.body.style.zoom = typeof window !== 'undefined' && window.location.hostname === 'ooc' + '.' + currentDomain ? '110%' : '110%'
     if (document.getElementById('stats_bar') && !isMobile) document.getElementById('stats_bar').style.display = 'block'
 
-    // this is a HACK to load more with doubles
+    // this is a HACK
     const handleLoad = () => {
-      console.log('Yo, my page has completely loaded!'); setTimeout(() => { dispatch(setScalingAllowed(false)) }, 3000)
+      console.log('Yo, my page has completely loaded!'); if (isMifi) setTimeout(() => { dispatch(setScalingAllowed(false)) }, 3000)
     }
     window.addEventListener('load', handleLoad)
     return () => {
@@ -82,8 +82,8 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { storedFilteredItems, currentDisp, lookupStr, categStr, currentSlice, beau, scalingAllowed } = storedFilteredItemsList
-    const grab = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : 48
-    const nDisp = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
+    const grab = isMobile ? isAndroid ? 48 : 48 : scalingAllowed && hiResScreen ? 48 : 48
+    const nDisp = isMobile ? isAndroid ? 48 : 48 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     const nSizeArr = isMobile ? 1 : scalingAllowed && hiResScreen ? 12 : goodNotebook ? 6 : 4
     console.log('got current disp', currentDisp, 'lookup', lookupStr, 'categ', categStr, 'slice', currentSlice, 'beau', beau)
     let rawData = []
@@ -239,7 +239,7 @@ export default function Home () {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { scalingAllowed } = storedFilteredItemsList
-    const nDisp = isMobile ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
+    const nDisp = isMobile ? isAndroid ? 48 : 48 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48
     setTimeout(() => { dispatch(setLoading(false)); console.log('TIMEOUT2') }, 1000)
     const leave = data.slice(nDisp, data.length); let nowItems = [...items]
     let iii = 0; const k = Math.floor(leave.length / nDisp) + 1
@@ -267,7 +267,7 @@ export default function Home () {
         if (Math.floor(iii / 10) * 10 === iii || !isMobile) { dispatch(getData(nowItems)) /* dispatch(setAutoScroll(true)) */ }
         // if (isMobile) { dispatch(setAutoScroll(true)) }
         document.getElementById('toggleLightBgr').style.fontSize = '36px'
-        setTimeout(() => { document.getElementById('toggleLightBgr').style.fontSize = '20px'; document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (window.scrollMaxY === window.pageYOffset) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }); dispatch(setRollFlag(true)) } }, 1000)
+        setTimeout(() => { document.getElementById('toggleLightBgr').style.fontSize = '20px'; document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (window.scrollMaxY === window.pageYOffset) { console.log('scrollC'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }); dispatch(setRollFlag(true)) } }, 1000)
       }
     }
     if (lookupStr.length === 0) {

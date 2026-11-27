@@ -68,7 +68,7 @@ const hiResScreen3 = typeof window !== 'undefined' && window.screen.width > 2880
 // const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
 
 export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
-  const arrayTops = []
+  let arrayTops = []
   const { pathname } = useRouter()
   const bigger = pathname === '/my-nfts'
   const classes = useStyles()
@@ -113,7 +113,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const { num, lookupStr, fullyLoaded, scalingAllowed } = storedFilteredItemsList
       const to = num < 5 ? 1500 : num < 17 ? 1500 : 2000
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
+      const numParam = isMobb ? isAndroid ? 48 : 48 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
       if (lookupStr.length && num) { if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'; if (document.getElementById('stats_bar')) document.getElementById('stats_bar').style.display = 'none'; const items = currLang === 'EN' ? num === 1 ? 'item found' : 'items found' : num === 1 ? 'найден' : 'найдены'; dispatch(setFullyLoaded(false)); console.log('falser 15'); setLoadingMsg(num + ' ' + items); setNumFound(num); dispatch(setNum(0)); setTimeout(() => { if (num > numParam && !fullyLoaded) { setLoadingMsg('click to pause'); /* dispatch(setFullyLoaded(false)); */ if (isMobb) { document.getElementById('fixbar').style.display = 'inline' } } }, to) }
     }, 5000)
     fullyLoaded ? setLoadingMsg('') : console.log('toggled FL to', fullyLoaded)
@@ -167,12 +167,15 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     // console.log('!!!!!!!!set diff to 0')
     if (categStr.length && !isCategChangedInMenu) document.getElementById('searchInput').value = categStr
     if (categStr.length) dispatch(setLooping(false)) // this allows onclicli
-    setTimeout(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, 1000)
+    setTimeout(() => { console.log('scrollA'); window.scrollTo({ top: 0, behavior: 'smooth' }) }, 1000)
     maxOffs = 0; recently = 0; lastScrollTop = 0; beforeLastScrollTop = 0; canRoll = 0
   }, [categStr])
   useEffect(() => {
     setTimeout(() => { /* alert('Here array of tops is ' + arrayTops); */ dispatch(setCurrentTops(arrayTops)) }, 3000)
   }, [])
+  useEffect(() => { // hack
+    arrayTops = []; setTimeout(() => { dispatch(setCurrentTops(arrayTops)) }, 2000)
+  }, [scalingAllowed])
   useLayoutEffect(() => {
     return () => {
       window.removeEventListener('scroll', withRelo)
@@ -227,7 +230,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const storedFilteredItemsList = state.storedFilteredItemsList
       const { currDiff, scalingAllowed, looping, rollFlag } = storedFilteredItemsList
       // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-      const numParam = isMobb ? isAndroid ? 48 : 96 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
+      const numParam = isMobb ? isAndroid ? 48 : 48 : scalingAllowed && hiResScreen ? 48 : goodNotebook ? 48 : 48 // NB: set hackATon true if numParam === 48 without scalingAllowed
       const hackATon = 1
       const approxRows = currentSlice < 1 && currDiff === 0 ? parseInt((document.body.offsetHeight - window.innerHeight) / 16) : parseInt((document.body.offsetHeight - window.innerHeight) / numParam)
       // this param tells how many new items appear on scroll up/down the edge of the frame; default is 6 for 6/12-in-row, 4 for 4-in-row
@@ -305,7 +308,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
           if (scrollingDisabled) { enableScrolling(); console.log('Enabled scroll!') }
         }
         clearTimeout(downTimeout)
-        downTimeout = setTimeout(() => { if (!isMobb && canRoll) dispatch(setCurrDiff(currDiff + 1)); recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10))) { if (isMobb) { setTimeout(() => { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }, 1000) } else { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) } } canRoll = 1 }, llTimeOut)
+        downTimeout = setTimeout(() => { if (!isMobb && canRoll) dispatch(setCurrDiff(currDiff + 1)); recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10))) { if (isMobb) { setTimeout(() => { console.log('scrollB'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }, 1000) } else { console.log('scrollB'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) } } canRoll = 1 }, llTimeOut)
         recently = 1
       }
       // ask to load more
@@ -330,7 +333,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
         if (!isMobb) {
           retardSlice = setTimeout(() => {
             document.getElementById('toggleLightBgr').style.fontSize = '20px'
-            console.log('scroll6'); if (currDiff) { window.scrollTo({ top: 0, behavior: 'smooth' }) }
+            // console.log('scroll6'); if (currDiff) { window.scrollTo({ top: 0, behavior: 'smooth' }) }
             const slicedStoredFilteredItems = storedFilteredItems.slice(itemsInRow + itemsInRow * (currDiff - 1), numParam + itemsInRow + itemsInRow * (currDiff - 1))
             if (canRoll) { /* console.log('setting NFTS..numparam', numParam, 'itemsinro', itemsInRow, 'currDiff', currDiff); */ setNfts(slicedStoredFilteredItems) }
             maxOffs = 0
@@ -356,7 +359,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
         }
         const timeOut = isMobb ? 1000 : autoScroll ? 5000 : 2000
         clearTimeout(upTimeout)
-        upTimeout = setTimeout(() => { if (currDiff && !isMobb && canRoll) { dispatch(setCurrDiff(currDiff - 1)) }; recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (window.pageYOffset < 2 && currentSlice > 0) { if (isMobb) { window.scrollTo({ top: 1, behavior: 'smooth' }) } else { window.scrollTo({ top: 1, behavior: 'smooth' }) } } canRoll = 1 }, timeOut)
+        upTimeout = setTimeout(() => { if (currDiff && !isMobb && canRoll) { dispatch(setCurrDiff(currDiff - 1)) }; recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (window.pageYOffset < 2 && currentSlice > 0) { if (isMobb) { console.log('scrollE'); window.scrollTo({ top: 1, behavior: 'smooth' }) } else { console.log('scrollE'); window.scrollTo({ top: 1, behavior: 'smooth' }) } } canRoll = 1 }, timeOut)
 
         if (isMobb && canRoll) { setTimeout(() => { if (currDiff) { dispatch(setCurrDiff(currDiff - 1)) } }, timeOut) }
         recently = 1
@@ -535,7 +538,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
     }
 
     if (!isMobb && autoScroll) { console.log('scroll2'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) }
-    if (!isMobb && !autoScroll) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
+    if (!isMobb && !autoScroll) { console.log('scroll2a'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
     if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'block'
     if (isMobb && !autoScroll) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
     console.log('light1'); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; document.getElementById('toggleLightBgr').style.fontSize = ' 20px' // set default

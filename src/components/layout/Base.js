@@ -37,7 +37,9 @@ export default function BaseLayout ({ children }) {
   const hideBackButton = typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile
   useEffect(() => {
     window.addEventListener('scroll', () => {
-      if (window.pageYOffset > 300 && !hideBackButton) {
+      const state = store.getState()
+      const storedFilteredItemsList = state.storedFilteredItemsList; const { currentTops, categStr, lookupStr } = storedFilteredItemsList; const maxT = Math.max(...currentTops); const nearBottom = window.pageYOffset > maxT - 420 && (lookupStr.length || categStr.length) // ugly but realistic
+      if (window.pageYOffset > 300 && !nearBottom && !hideBackButton) {
         setShowButton(true)
         if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'
       } else {

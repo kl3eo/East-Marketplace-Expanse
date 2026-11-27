@@ -298,12 +298,13 @@ export default function NFTCard ({ nft, reportTop, action, updateNFT, onCliCliCl
   useEffect(() => {
     getAndSetListingFee(marketplaceContract, setListingFee)
     if (mydocs) setPrice('100000000')
-    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 3000)
-    // console.log('bottom of card', tId, 'is', elemRect.bottom)
+    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 3000) // hack
     // console.log('NFTCard nft is', nft)
     // checkSigned(nft)
   }, [])
-
+  useEffect(() => {
+    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
+  }, [scalingAllowed])
   const dispatch = useDispatch()
   /*
 .htaccess for temp to download to filename param

@@ -106,7 +106,7 @@ const NavBar = () => {
     const storedFilteredItemsList = state.storedFilteredItemsList
     const { scalingAllowed } = storedFilteredItemsList
     scalingAllowed ? dispatch(setScalingAllowed(false)) : dispatch(setScalingAllowed(true))
-    setTimeout(() => { window.scrollTo({ top: 1, behavior: 'smooth' }) }, 200)
+    // ??? idiot setTimeout(() => { console.log('scrollD'); window.scrollTo({ top: 1, behavior: 'smooth' }) }, 200)
   }
   const toggleLang = () => {
     currLang === 'EN' ? setCurrLang('RU') : setCurrLang('EN')

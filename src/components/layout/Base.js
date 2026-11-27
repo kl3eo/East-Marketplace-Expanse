@@ -38,9 +38,10 @@ export default function BaseLayout ({ children }) {
   useEffect(() => {
     window.addEventListener('scroll', () => {
       const state = store.getState()
-      const storedFilteredItemsList = state.storedFilteredItemsList; const { currentTops, categStr, lookupStr } = storedFilteredItemsList; const maxT = Math.max(...currentTops); const nearBottom = window.pageYOffset > maxT - 420 && (lookupStr.length || categStr.length) // ugly but realistic
-      const hideBackButton = (typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile) || (categStr.length && isMobile)
-      if (window.pageYOffset > 300 && !nearBottom && !hideBackButton) {
+      const storedFilteredItemsList = state.storedFilteredItemsList; const { currentTops, categStr, lookupStr, fullyLoaded } = storedFilteredItemsList; const maxT = Math.max(...currentTops); const nearBottom = window.pageYOffset > maxT - 420 && (lookupStr.length || categStr.length) // ugly but realistic
+      // const hideBackButton = (typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile) || (categStr.length && isMobile)
+      const hideBackButton = (typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile)
+      if (window.pageYOffset > 300 && !nearBottom && !hideBackButton && fullyLoaded) {
         setShowButton(true)
         if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'
       } else {

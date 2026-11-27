@@ -303,8 +303,8 @@ export default function NFTCard ({ nft, reportTop, action, updateNFT, onCliCliCl
     // checkSigned(nft)
   }, [])
   useEffect(() => {
-    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
-  }, [scalingAllowed, isDescOpen])
+    if (fullyLoaded) setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
+  }, [scalingAllowed, isDescOpen, fullyLoaded])
   const dispatch = useDispatch()
   /*
 .htaccess for temp to download to filename param

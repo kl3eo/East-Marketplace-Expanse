@@ -43,7 +43,7 @@ export default function BasicSelectFineArts ({ disabledBox }) {
           inputProps={{ 'aria-label': 'Without label' }}
           onChange={handleChange}
         >
-          <MenuItem value="">Фильтр</MenuItem>
+          <MenuItem value="">Без фильтра</MenuItem>
           <MenuItem disabled={loading} selected={categStr === 'Painting'} value="Painting">Картины</MenuItem>
           <MenuItem disabled={loading} selected={categStr === 'Drawing'} value="Drawing">Рисунок</MenuItem>
           <MenuItem disabled={loading} selected={categStr === 'Photo'} value="Photo">Фото</MenuItem>

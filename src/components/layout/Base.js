@@ -20,6 +20,7 @@ export default function BaseLayout ({ children }) {
   // const { setIsReqFormOpen } = useContext(NFTModalContext)
   const isLowOnEther = balance < 0
   const [showButton, setShowButton] = useState(false)
+
   const scrollToNext = () => {
     const state = store.getState()
     const storedFilteredItemsList = state.storedFilteredItemsList
@@ -34,11 +35,11 @@ export default function BaseLayout ({ children }) {
     })
     document.getElementById('toggleLightBgr').style.backgroundColor = '#234' // set default
   }
-  const hideBackButton = typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile
   useEffect(() => {
     window.addEventListener('scroll', () => {
       const state = store.getState()
       const storedFilteredItemsList = state.storedFilteredItemsList; const { currentTops, categStr, lookupStr } = storedFilteredItemsList; const maxT = Math.max(...currentTops); const nearBottom = window.pageYOffset > maxT - 420 && (lookupStr.length || categStr.length) // ugly but realistic
+      const hideBackButton = (typeof window !== 'undefined' && window.location.hostname === 'shopping' + '.' + currentDomain && isMobile) || (categStr.length && isMobile)
       if (window.pageYOffset > 300 && !nearBottom && !hideBackButton) {
         setShowButton(true)
         if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'none'

@@ -21,6 +21,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setAutoScroll, setCurrentDisp, setCurrentSlice, getData, setFullyLoaded, setChu, setLoading, setLooping, setRelo, setNum, setCurrDiff, setCurrentTops } from '../../../store/actions/dataAction'
 import { NFTModalContext } from '../providers/NFTModalProvider'
 import axios from 'axios'
+// import { useOrientation } from '@uidotdev/usehooks'
 
 const currentDomain = 'room-house.com'
 
@@ -65,7 +66,20 @@ const hiResScreen = typeof window !== 'undefined' && window.screen.width >= 1920
 const hiResScreen2 = typeof window !== 'undefined' && window.screen.width > 2400
 const hiResScreen3 = typeof window !== 'undefined' && window.screen.width > 2880 */
 
-// const isMifi = typeof window !== 'undefined' && window.location.hostname === 'gal' + '.' + currentDomain
+/* export const useOrientation = () => {
+  const [orientationType, setOrientationType] = useState()
+
+  useEffect(() => {
+    const track = (event) => setOrientationType(event?.target?.type ?? screen.orientation.type)
+
+    track() // initialize
+    screen.orientation.addEventListener('change', track)
+
+    return () => screen.orientation.removeEventListener('change', track)
+  }, [])
+
+  return orientationType
+} */
 
 export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   let arrayTops = []
@@ -86,10 +100,10 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   const storedFilteredItemsList = useSelector(state => state.storedFilteredItemsList)
   const { storedFilteredItems, lookupStr, categStr, autoScroll, lightBgr, loading, fullyLoaded, somethingLoaded, scalingAllowed, relo } = storedFilteredItemsList
   const hideOffReq = 7000
+  // const orientation = useOrientation()
+  // const isLandscape = window.innerWidth / window.innerHeight > 1
+  // const [orientation, setOrientation] = useState(screen.orientation?.type)
   const { isDescOpen, isReqFormOpen, currSize, currLang, isCategChangedInMenu } = useContext(NFTModalContext)
-  // this param is grab/2 = number of items displayed before the first scroll down makes new row. 8 rows by 6 = 48
-  // const numParam = isMobb ? 4 : scalingAllowed && hiResScreen && !split96 && !bestnft ? 48 : goodNotebook ? 24 : 24
-  // const grab = scalingAllowed && hiResScreen ? 96 : 48
   // this works with zoom 110% on index.js
   // const lazyLoaderCatchParam = isMobb ? -225 : hiResScreen3 ? -150 : hiResScreen2 ? -120 : hiResScreen1 ? -90 : hiResScreen ? -64 : standardLaptop ? -16 : -36 // ?! ad hoc: as "Ctrl-" increases width, this param should compensate for cond1 (see below)
   const lazyLoaderCatchParam = isMobb ? 0 : -48
@@ -175,7 +189,19 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   }, [])
   useEffect(() => { // hack
     arrayTops = []; if (fullyLoaded) setTimeout(() => { dispatch(setCurrentTops(arrayTops)) }, 2000)
-  }, [scalingAllowed, isDescOpen, fullyLoaded])
+  }, [scalingAllowed, isDescOpen, fullyLoaded, screen.orientation])
+  /* useEffect(() => { // hack
+    const handleOrientationChange = () => {
+      setOrientation(screen.orientation.type); alert('orientation changed to ' + screen.orientation.type + orientation)
+    }
+    screen.orientation.addEventListener('change', handleOrientationChange)
+    return () => {
+      screen.orientation.removeEventListener('change', handleOrientationChange)
+    }
+  }, [])
+  useEffect(() => { // hack
+    alert('orientation changed to ' + screen.orientation.type)
+  }, [orientation]) */
   useLayoutEffect(() => {
     return () => {
       window.removeEventListener('scroll', withRelo)
@@ -234,8 +260,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       const hackATon = 1
       const approxRows = currentSlice < 1 && currDiff === 0 ? parseInt((document.body.offsetHeight - window.innerHeight) / 16) : parseInt((document.body.offsetHeight - window.innerHeight) / numParam)
       // this param tells how many new items appear on scroll up/down the edge of the frame; default is 6 for 6/12-in-row, 4 for 4-in-row
-      const itemsInRow = isMobile ? 1 : approxRows < 240 ? scalingAllowed && hiResScreen ? 12 : goodNotebook ? 6 : 4 : approxRows < 400 ? 2 : 1 // 200 -> 240 ?
-      // const itemsInRow = 1 // ?!
+      const itemsInRow = isMobile ? 1 : approxRows < 240 ? scalingAllowed && hiResScreen ? 6 : goodNotebook ? 6 : 4 : approxRows < 400 ? 2 : 1 // 200 -> 240 ?
       const step = isMobb ? approxRows === 1 ? 4000 : 2000 : 500
       // console.log('pageOffset is', window.pageYOffset, 'step is', step, 'length is', storedFilteredItems.length, 'slice is', currentSlice, 'height is', document.body.offsetHeight, 'inH', window.innerHeight)
 
@@ -482,7 +507,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   async function onCliCli (e) {
     e.stopPropagation()
     disableScrolling()
-    if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'none'
+    if (document.getElementById('scroller')) document.getElementById('scroller').style.opacity = '0.5'
     if (!chunkLoaded) return
     dispatch(setFullyLoaded(false)); console.log('falser 5')
     // if (!isMobb && window.innerWidth > 1080) setLoadingMsg(pleaseWait)
@@ -529,7 +554,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       dispatch(setFullyLoaded(true)); console.log('truer 4')
       enableScrolling()
       dispatch(setAutoScroll(false))
-      document.getElementById('continu_bar').innerHTML = 'FINISHED'; if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'none'
+      document.getElementById('continu_bar').innerHTML = 'FINISHED'; if (document.getElementById('scroller')) document.getElementById('scroller').style.opacity = '0'
       document.getElementById('continu_bar').style.display = 'inline'
       dispatch(setLooping(true)) // this forbids repeats of onclicli
       setTimeout(() => { document.getElementById('continu_bar').style.display = 'none'; document.getElementById('continu_bar').innerHTML = contiNue }, 1000)
@@ -539,7 +564,7 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
 
     if (!isMobb && autoScroll) { console.log('scroll2'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) }
     if (!isMobb && !autoScroll) { console.log('scroll2a'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
-    if (document.getElementById('scroller')) document.getElementById('scroller').style.display = 'block'
+    if (document.getElementById('scroller')) document.getElementById('scroller').style.opacity = '1'
     if (isMobb && !autoScroll) { window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }
     console.log('light1'); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; document.getElementById('toggleLightBgr').style.fontSize = ' 20px' // set default
     if (document.getElementById('office_bar')) document.getElementById('office_bar').style.display = 'block'

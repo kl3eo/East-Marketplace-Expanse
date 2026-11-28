@@ -135,6 +135,7 @@ export default function Home () {
         setTimeout(() => { finishLookupResult(leave, data); console.log('delayed finishLookupResult') }, 500)
       } else {
         data = rawData.length ? split96 || mydocs ? await marketplaceContract.fetchMoreMarketItemsByMarketItemIds(rawData, 1) : await marketplaceContract.fetchMarketItemsByMarketItemIds(rawData, 1) : []
+        // TODO: must set it true or scroller won't show when there are < 48 (grab) as in gothics or nabis; but then there is no re-calc of tops array; dunno y
         // dispatch(setFullyLoaded(true)); console.log('truer 6')
         dispatch(setChu(1))
       }
@@ -171,7 +172,9 @@ export default function Home () {
     let changer = ((storedFilteredItems && storedFilteredItems.length === 0) || (lookupStr && lookupStr.length)) ? fItems : storedFilteredItems
     // console.log('Here changer', changer, 'current', currentDisp)
     if (typeof changer === 'undefined') changer = fItems
-    if ((storedFilteredItems && storedFilteredItems.length === 0) || (lookupStr && lookupStr.length) || (changer.length && currentDisp !== data.length)) { setNfts(changer); dispatch(setCurrentDisp(changer.length)); console.log('scroll10'); window.scrollTo({ top: 0, behavior: 'smooth' }); console.log('set nfts to changer!', changer.length, 'lookup is', lookupStr); if (changer.length < nSizeArr) { dispatch(setFullyLoaded(true)); console.log('truer 7') } }
+    if ((storedFilteredItems && storedFilteredItems.length === 0) || (lookupStr && lookupStr.length) || (changer.length && currentDisp !== data.length)) { setNfts(changer); dispatch(setCurrentDisp(changer.length)); console.log('scroll10'); window.scrollTo({ top: 0, behavior: 'smooth' }); console.log('set nfts to changer!', changer.length, 'lookup is', lookupStr); dispatch(setFullyLoaded(true)); console.log('truer 7') }
+    // if (changer.length < nSizeArr) { dispatch(setFullyLoaded(true)); console.log('truer 7') } }
+    // now since we allow up to 48 as changer length, then
 
     // now if we cheated earlier, do async mapping the rest and save results to store
 

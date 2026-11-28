@@ -81,6 +81,7 @@ const defaultFileUrl = '/nft_rh_250.png'
 const defaultVideoFileUrl = '/nft_video_250.png'
 const defaultAudioFileUrl = '/nft_audio_250.png'
 const defaultFileTypeUrl = '/filetype.png'
+// const isLandscape = window.innerWidth / window.innerHeight > 1
 
 const videoW = '100%'
 async function getAndSetListingFee (marketplaceContract, setListingFee) {
@@ -303,8 +304,8 @@ export default function NFTCard ({ nft, reportTop, action, updateNFT, onCliCliCl
     // checkSigned(nft)
   }, [])
   useEffect(() => {
-    if (fullyLoaded) setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
-  }, [scalingAllowed, isDescOpen, fullyLoaded])
+    setTimeout(() => { const element = document.getElementById('cf_' + tId); if (element) { const elemRect = element.getBoundingClientRect(); reportTop(elemRect.top) } }, 1000) // hack
+  }, [scalingAllowed, isDescOpen, fullyLoaded, screen.orientation])
   const dispatch = useDispatch()
   /*
 .htaccess for temp to download to filename param

@@ -227,7 +227,7 @@ export default function Home () {
       if (!isMobile) { document.getElementById('toggleLightBgr').style.backgroundColor = '#369' }
       lookupItems = await getItems(reducedInt, 0, reducedInt.length)
       document.getElementById('toggleLightBgr').style.backgroundColor = '#234'
-      setTimeout(() => { const state = store.getState(); const storedFilteredItemsList = state.storedFilteredItemsList; const { fullyLoaded, lookupStr } = storedFilteredItemsList; if ((!fullyLoaded && lookupStr.length) || iii === k - 1 || iii === k) { setNfts(lookupItems); dispatch(setFullyLoaded(true)); console.log('truer A') } }, 100)
+      setTimeout(() => { const state = store.getState(); const storedFilteredItemsList = state.storedFilteredItemsList; const { fullyLoaded, lookupStr } = storedFilteredItemsList; if ((!fullyLoaded && lookupStr.length) || iii === k - 1 || iii === k) setNfts(lookupItems) }, 100)
       if (iii === k - 1) dispatch(getData(lookupItems))
     }
     dispatch(setLooping(false))

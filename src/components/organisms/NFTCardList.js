@@ -272,7 +272,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
         dispatch(setCurrentDisp(slicedStoredFilteredItems.length))
         dispatch(setCurrentSlice(1))
         canRoll = 0 // good
-        dispatch(setFullyLoaded(true)); console.log('truer B')
       }
 
       // console.log('pageOffset', window.pageYOffset)
@@ -316,7 +315,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
             if (!isMobb) setUpDown(vala)
             setChunkLoaded(false)
             if (scrollingDisabled) { enableScrolling(); console.log('Enabled scroll!') }
-            dispatch(setFullyLoaded(true)); console.log('truer C')
           }, retard)
         }
         if (!withRetard) {
@@ -333,7 +331,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
           if (!isMobb) setUpDown(vala)
           setChunkLoaded(false)
           if (scrollingDisabled) { enableScrolling(); console.log('Enabled scroll!') }
-          dispatch(setFullyLoaded(true)); console.log('truer C')
         }
         clearTimeout(downTimeout)
         downTimeout = setTimeout(() => { if (!isMobb && canRoll) dispatch(setCurrDiff(currDiff + 1)); recently = 0; setDimmed(false); document.getElementById('toggleLightBgr').style.backgroundColor = '#234'; if (((maxOffs === 0 && window.pageYOffset > document.body.offsetHeight - window.innerHeight - lazyLoaderCatchParam) || (maxOffs && maxOffs - window.pageYOffset < 10))) { if (isMobb) { setTimeout(() => { console.log('scrollB'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) }, 1000) } else { console.log('scrollB'); window.scrollTo({ top: window.pageYOffset - 1, behavior: 'smooth' }) } } canRoll = 1 }, llTimeOut)
@@ -372,7 +369,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
             const valLM = currentSlice === 1 ? 'on top' : ''
             setUpDown(val)
             setChunkLoaded(false)
-            dispatch(setFullyLoaded(true)); console.log('truer D')
             if (window.innerWidth > 1280) { if (document.getElementById('stats_bar')) document.getElementById('stats_bar').style.display = 'none'; setLoadingMsg(valLM) }
           }, retard)
         }
@@ -385,7 +381,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
           dispatch(setCurrentDisp(slicedStoredFilteredItems.length))
           dispatch(setCurrentSlice(currentSlice - 1))
           setChunkLoaded(false)
-          dispatch(setFullyLoaded(true)); console.log('truer D')
         }
         const timeOut = isMobb ? 1000 : autoScroll ? 5000 : 2000
         clearTimeout(upTimeout)
@@ -404,7 +399,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       updatedNfts[index] = updatedNFt
       return updatedNfts
     })
-    dispatch(setFullyLoaded(true)); console.log('truer E')
   }
 
   async function updateAfterBurn (index, tokenId) {
@@ -418,7 +412,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
       updatedNfts[index] = updatedNFt
       return updatedNfts
     })
-    dispatch(setFullyLoaded(true)); console.log('truer F')
   }
 
   async function getItems (data, start, n) {
@@ -430,7 +423,6 @@ export default function NFTCardList ({ nfts, setNfts, withCreateNFT }) {
   async function addNFTToList (tokenId) {
     const nft = await mapCreatedAndOwnedTokenIdsAsMarketItemsOld(marketplaceContract, nftContract, account)(tokenId)
     setNfts(prevNfts => [nft, ...prevNfts])
-    dispatch(setFullyLoaded(true)); console.log('truer G')
     await sendEmail('alexshevlakov@yandex.ru', 'new token minted', '')
   }
 
